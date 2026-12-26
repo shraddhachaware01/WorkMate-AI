@@ -95,7 +95,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173 and sign in with `employee@technova.example` or `hr@technova.example`.
+Open `http://localhost:5173` and sign in with `employee@technova.example` or `hr@technova.example`.
 
 ### Optional: whole app in Docker (not verified)
 `docker compose up -d` still starts PostgreSQL only. The backend and frontend have
@@ -121,7 +121,7 @@ runs `docker compose --profile app up --build` on a machine with Docker.
 On macOS/Linux use `python3` and `.venv/bin/python` with forward slashes.
 
 ## API documentation
-With the backend running: http://127.0.0.1:8000/docs. Log in with `/api/auth/login`, then paste
+With the backend running: `http://127.0.0.1:8000/docs`. Log in with `/api/auth/login`, then paste
 the token into **Authorize**.
 
 ## Tests
