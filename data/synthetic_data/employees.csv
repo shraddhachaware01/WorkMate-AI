@@ -1,0 +1,102 @@
+name,email,department,role
+Asha Demo,employee@technova.example,Engineering,employee
+Harish Demo,hr@technova.example,HR,hr
+Vihaan Iyer,user002@technova.example,HR,employee
+Ananya Khan,user003@technova.example,IT Support,employee
+Kabir Deshmukh,user004@technova.example,Marketing,employee
+Isha Nair,user005@technova.example,Engineering,employee
+Rohan Joshi,user006@technova.example,Finance,employee
+Meera Das,user007@technova.example,HR,employee
+Arjun Kulkarni,user008@technova.example,IT Support,employee
+Sara Fernandes,user009@technova.example,Marketing,employee
+Dev Sharma,user010@technova.example,Engineering,employee
+Nisha Patil,user011@technova.example,Finance,employee
+Om Iyer,user012@technova.example,HR,employee
+Tara Khan,user013@technova.example,IT Support,employee
+Yash Deshmukh,user014@technova.example,Marketing,employee
+Riya Nair,user015@technova.example,Engineering,employee
+Neil Joshi,user016@technova.example,Finance,employee
+Pooja Das,user017@technova.example,HR,employee
+Aditya Kulkarni,user018@technova.example,IT Support,employee
+Kiran Fernandes,user019@technova.example,Marketing,employee
+Aarav Patil,user020@technova.example,Engineering,employee
+Diya Iyer,user021@technova.example,Finance,employee
+Vihaan Khan,user022@technova.example,HR,employee
+Ananya Deshmukh,user023@technova.example,IT Support,employee
+Kabir Nair,user024@technova.example,Marketing,employee
+Isha Joshi,user025@technova.example,Engineering,employee
+Rohan Das,user026@technova.example,Finance,employee
+Meera Kulkarni,user027@technova.example,HR,employee
+Arjun Fernandes,user028@technova.example,IT Support,employee
+Sara Sharma,user029@technova.example,Marketing,employee
+Dev Patil,user030@technova.example,Engineering,employee
+Nisha Iyer,user031@technova.example,Finance,employee
+Om Khan,user032@technova.example,HR,employee
+Tara Deshmukh,user033@technova.example,IT Support,employee
+Yash Nair,user034@technova.example,Marketing,employee
+Riya Joshi,user035@technova.example,Engineering,employee
+Neil Das,user036@technova.example,Finance,employee
+Pooja Kulkarni,user037@technova.example,HR,employee
+Aditya Fernandes,user038@technova.example,IT Support,employee
+Kiran Sharma,user039@technova.example,Marketing,employee
+Aarav Iyer,user040@technova.example,Engineering,employee
+Diya Khan,user041@technova.example,Finance,employee
+Vihaan Deshmukh,user042@technova.example,HR,employee
+Ananya Nair,user043@technova.example,IT Support,employee
+Kabir Joshi,user044@technova.example,Marketing,employee
+Isha Das,user045@technova.example,Engineering,employee
+Rohan Kulkarni,user046@technova.example,Finance,employee
+Meera Fernandes,user047@technova.example,HR,employee
+Arjun Sharma,user048@technova.example,IT Support,employee
+Sara Patil,user049@technova.example,Marketing,employee
+Dev Iyer,user050@technova.example,Engineering,employee
+Nisha Khan,user051@technova.example,Finance,employee
+Om Deshmukh,user052@technova.example,HR,employee
+Tara Nair,user053@technova.example,IT Support,employee
+Yash Joshi,user054@technova.example,Marketing,employee
+Riya Das,user055@technova.example,Engineering,employee
+Neil Kulkarni,user056@technova.example,Finance,employee
+Pooja Fernandes,user057@technova.example,HR,employee
+Aditya Sharma,user058@technova.example,IT Support,employee
+Kiran Patil,user059@technova.example,Marketing,employee
+Aarav Khan,user060@technova.example,Engineering,employee
+Diya Deshmukh,user061@technova.example,Finance,employee
+Vihaan Nair,user062@technova.example,HR,employee
+Ananya Joshi,user063@technova.example,IT Support,employee
+Kabir Das,user064@technova.example,Marketing,employee
+Isha Kulkarni,user065@technova.example,Engineering,employee
+Rohan Fernandes,user066@technova.example,Finance,employee
+Meera Sharma,user067@technova.example,HR,employee
+Arjun Patil,user068@technova.example,IT Support,employee
+Sara Iyer,user069@technova.example,Marketing,employee
+Dev Khan,user070@technova.example,Engineering,employee
+Nisha Deshmukh,user071@technova.example,Finance,employee
+Om Nair,user072@technova.example,HR,employee
+Tara Joshi,user073@technova.example,IT Support,employee
+Yash Das,user074@technova.example,Marketing,employee
+Riya Kulkarni,user075@technova.example,Engineering,employee
+Neil Fernandes,user076@technova.example,Finance,employee
+Pooja Sharma,user077@technova.example,HR,employee
+Aditya Patil,user078@technova.example,IT Support,employee
+Kiran Iyer,user079@technova.example,Marketing,employee
+Aarav Deshmukh,user080@technova.example,Engineering,employee
+Diya Nair,user081@technova.example,Finance,employee
+Vihaan Joshi,user082@technova.example,HR,employee
+Ananya Das,user083@technova.example,IT Support,employee
+Kabir Kulkarni,user084@technova.example,Marketing,employee
+Isha Fernandes,user085@technova.example,Engineering,employee
+Rohan Sharma,user086@technova.example,Finance,employee
+Meera Patil,user087@technova.example,HR,employee
+Arjun Iyer,user088@technova.example,IT Support,employee
+Sara Khan,user089@technova.example,Marketing,employee
+Dev Deshmukh,user090@technova.example,Engineering,employee
+Nisha Nair,user091@technova.example,Finance,employee
+Om Joshi,user092@technova.example,HR,employee
+Tara Das,user093@technova.example,IT Support,employee
+Yash Kulkarni,user094@technova.example,Marketing,employee
+Riya Fernandes,user095@technova.example,Engineering,employee
+Neil Sharma,user096@technova.example,Finance,employee
+Pooja Patil,user097@technova.example,HR,employee
+Aditya Iyer,user098@technova.example,IT Support,employee
+Kiran Khan,user099@technova.example,Marketing,employee
+Mahesh Chaware,shraddhachaware01@gmail.com,Engineering,employee

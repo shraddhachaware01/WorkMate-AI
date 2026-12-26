@@ -1,0 +1,16 @@
+[
+ {"question": "How many days of casual leave does an employee receive?", "source": "Leave Policy"},
+ {"question": "Who approves a leave request?", "source": "Leave Policy"},
+ {"question": "How many days can I work from home?", "source": "Work From Home Policy"},
+ {"question": "What are the standard working hours?", "source": "Attendance Policy"},
+ {"question": "How long is the probation period?", "source": "Onboarding Guide"},
+ {"question": "What should I do about a lost laptop?", "source": "It Security Policy"},
+ {"question": "What is the hotel reimbursement limit per night?", "source": "Expense Policy"},
+ {"question": "When do performance reviews happen?", "source": "Performance Review Policy"},
+ {"question": "What is the yearly learning budget for courses?", "source": "Training Policy"},
+ {"question": "How many paid public holidays are there?", "source": "Holiday Policy"},
+ {"question": "What is the maternity insurance premium?", "source": null},
+ {"question": "Can I bring my pet dog to the office?", "source": null},
+ {"question": "What is the CEO's home address?", "source": null},
+ {"question": "Who won the cricket world cup?", "source": null}
+]

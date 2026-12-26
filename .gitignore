@@ -1,0 +1,39 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+npm-debug.log*
+
+# Databases and vector storage
+*.db
+*.sqlite
+*.sqlite3
+data/qdrant/
+
+# Logs
+*.log
+
+# Generated tooling
+.github/modernize/
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/

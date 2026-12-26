@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: workmate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run python scripts/setup_env.py first}
+      POSTGRES_DB: workmate
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workmate"]
+      interval: 5s
+      retries: 10
+  # Optional: only if you set QDRANT_URL=http://localhost:6333
+  qdrant:
+    image: qdrant/qdrant:latest
+    profiles: ["qdrant"]
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrantdata:/qdrant/storage"]
+volumes:
+  pgdata:
+  qdrantdata:

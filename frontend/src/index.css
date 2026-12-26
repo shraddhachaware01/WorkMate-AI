@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* Design tokens: dark first, light when data-theme="light" */
+:root {
+  --bg: #0b1020; --surface: #121a2f; --raised: #19223b; --line: #27324f;
+  --text: #e8ecf8; --muted: #97a3c2; --accent: #7c6cff; --cyan: #35d0e0;
+  --ok: #3ecf8e; --warn: #f2b94b; --bad: #f26d7d;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f4f6fb; --surface: #ffffff; --raised: #eef1f9; --line: #dbe1ef;
+  --text: #17203a; --muted: #5a6685; --accent: #5746e8; --cyan: #0a7f91;
+  --ok: #137a4f; --warn: #8a5d00; --bad: #c0303f;
+  color-scheme: light;
+}
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
+  --color-line: var(--line); --color-text: var(--text); --color-muted: var(--muted);
+  --color-accent: var(--accent); --color-cyan: var(--cyan);
+  --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad);
+}
+body { @apply bg-bg text-text font-sans antialiased; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface p-5; }
+  .btn { @apply inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:opacity-50 cursor-pointer; }
+  .btn-ghost { @apply inline-flex items-center justify-center rounded-lg border border-line px-4 py-2 text-sm font-medium transition hover:bg-raised cursor-pointer; }
+  .input { @apply w-full rounded-lg border border-line bg-raised px-3 py-2 text-sm placeholder:text-muted; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+  .th { @apply px-3 py-2 text-left text-xs font-medium text-muted; }
+  .td { @apply border-t border-line px-3 py-2.5 text-sm align-top; }
+  .page { animation: rise .25s ease-out; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } }

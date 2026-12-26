@@ -1,0 +1,69 @@
+import hashlib
+import hmac
+import os
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.database.session import get_db
+from app.models import User
+
+bearer = HTTPBearer(auto_error=False)
+
+
+def hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return f"{salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    salt, digest = stored.split("$")
+    candidate = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1)
+    return hmac.compare_digest(candidate.hex(), digest)
+
+
+def create_token(user: User) -> str:
+    settings = get_settings()
+    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.token_minutes)
+    return jwt.encode({"sub": str(user.id), "exp": expires}, settings.jwt_secret, algorithm="HS256")
+
+
+def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+                 db: Session = Depends(get_db)) -> User:
+    unauthorized = HTTPException(401, "Please sign in again")
+    if not credentials:
+        raise unauthorized
+    try:
+        payload = jwt.decode(credentials.credentials, get_settings().jwt_secret, algorithms=["HS256"],
+                             options={"require": ["exp", "sub"]})
+    except jwt.PyJWTError:
+        raise unauthorized
+    user = db.get(User, int(payload["sub"]))  # role is read from the database, never from the token
+    if not user:
+        raise unauthorized
+    return user
+
+
+def hr_only(user: User = Depends(current_user)) -> User:
+    if user.role != "hr":
+        raise HTTPException(403, "HR access required")
+    return user
+
+
+_hits: dict[str, list[float]] = defaultdict(list)
+
+
+def rate_limit(key: str, limit: int, seconds: int) -> None:
+    """In-memory limiter; enough for a single server process."""
+    current = time.monotonic()
+    _hits[key] = [t for t in _hits[key] if current - t < seconds]
+    if len(_hits[key]) >= limit:
+        raise HTTPException(429, "Too many requests. Please wait a minute.")
+    _hits[key].append(current)
