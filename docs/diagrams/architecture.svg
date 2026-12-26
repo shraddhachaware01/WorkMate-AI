@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Inter, Arial, sans-serif">
+<rect width="1280" height="720" fill="#0b1020"/>
+<text x="48" y="56" fill="#f4f6ff" font-size="30" font-weight="700">WorkMate AI — Architecture</text>
+<text x="48" y="86" fill="#9aa6c7" font-size="15">Fictional TechNova · synthetic data · human confirmation before any leave is submitted or approved</text>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c6cff"/></marker>
+<style>.box{fill:#141b33;stroke:#2a3560;rx:14}.t{fill:#f4f6ff;font-size:18px;font-weight:700}.s{fill:#9aa6c7;font-size:13px}.l{stroke:#7c6cff;stroke-width:2.5;fill:none;marker-end:url(#a)}.lab{fill:#9aa6c7;font-size:12px}</style></defs>
+<!-- boxes -->
+<g><rect class="box" x="48" y="150" width="230" height="120" rx="14"/><text class="t" x="72" y="190">React + Vite</text><text class="s" x="72" y="218">Login · Dashboard</text><text class="s" x="72" y="240">Assistant · Leave · HR</text></g>
+<g><rect class="box" x="380" y="150" width="250" height="120" rx="14"/><text class="t" x="404" y="190">FastAPI</text><text class="s" x="404" y="218">JWT auth · Employee/HR roles</text><text class="s" x="404" y="240">REST + streaming chat (SSE)</text></g>
+<g><rect class="box" x="732" y="130" width="250" height="140" rx="14"/><text class="t" x="756" y="170">LangGraph assistant</text><text class="s" x="756" y="198">Route → collect details</text><text class="s" x="756" y="220">Allow-listed tools only</text><text class="s" x="756" y="242">Draft, never auto-submit</text></g>
+<g><rect class="box" x="732" y="330" width="250" height="140" rx="14"/><text class="t" x="756" y="370">RAG engine</text><text class="s" x="756" y="398">Chunk → hybrid search → rerank</text><text class="s" x="756" y="420">Citation validator · refusal</text><text class="s" x="756" y="442">when evidence is weak</text></g>
+<g><rect class="box" x="380" y="330" width="250" height="140" rx="14"/><text class="t" x="404" y="370">Leave rules service</text><text class="s" x="404" y="398">Deterministic balance/date rules</text><text class="s" x="404" y="420">Employee Confirm → Pending</text><text class="s" x="404" y="442">HR (not self) approves/rejects</text></g>
+<g><rect class="box" x="48" y="330" width="230" height="140" rx="14"/><text class="t" x="72" y="370">Knowledge Center</text><text class="s" x="72" y="398">10 seeded policies</text><text class="s" x="72" y="420">Versions · categories · archive</text><text class="s" x="72" y="442">Re-index</text></g>
+<g><rect class="box" x="380" y="540" width="250" height="110" rx="14"/><text class="t" x="404" y="580">PostgreSQL / SQLite</text><text class="s" x="404" y="608">Users · leave · conversations</text><text class="s" x="404" y="630">Executions + audit logs</text></g>
+<g><rect class="box" x="732" y="540" width="250" height="110" rx="14"/><text class="t" x="756" y="580">Qdrant</text><text class="s" x="756" y="608">Embedded by default</text><text class="s" x="756" y="630">Optional server profile</text></g>
+<g><rect x="1030" y="230" width="202" height="170" rx="14" fill="#10172c" stroke="#22d3ee" stroke-dasharray="6 5"/><text class="t" x="1052" y="272">Optional LLM</text><text class="s" x="1052" y="300">OpenAI / Gemini</text><text class="s" x="1052" y="326">Embeddings + cited</text><text class="s" x="1052" y="348">generation, streaming,</text><text class="s" x="1052" y="370">token tracking</text></g>
+<text x="1030" y="450" fill="#22d3ee" font-size="13">No key? Offline keyword</text>
+<text x="1030" y="472" fill="#22d3ee" font-size="13">mode quotes policy text.</text>
+<!-- arrows -->
+<path class="l" d="M278 210 H372"/><text class="lab" x="292" y="196">REST + JWT</text>
+<path class="l" d="M630 200 H724"/>
+<path class="l" d="M857 270 V322"/>
+<path class="l" d="M760 270 C700 320 660 330 638 380"/>
+<path class="l" d="M505 270 V322"/>
+<path class="l" d="M278 400 H372"/>
+<path class="l" d="M505 470 V532"/>
+<path class="l" d="M857 470 V532"/>
+<path class="l" stroke-dasharray="6 5" d="M982 360 C1010 340 1005 330 1022 320"/>
+<path class="l" stroke-dasharray="6 5" d="M982 180 C1010 200 1005 215 1022 245"/>
+<text x="48" y="692" fill="#69769c" font-size="12">Confirm and HR approval are ordinary API calls outside the graph — no prompt can trigger them. Not production-ready; not deployed.</text>
+</svg>
