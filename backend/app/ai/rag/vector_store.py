@@ -6,6 +6,7 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient, models as qm
 
+from app.ai.rag import embeddings
 from app.config import get_settings
 
 COLLECTION_NAME = "workmate_chunks"
@@ -28,8 +29,9 @@ def client() -> QdrantClient:
 
 
 def collection() -> str:
-    """Return the vector collection name."""
-    return COLLECTION_NAME
+    """One collection per embedding space, so switching provider/model (or going
+    offline) never mixes vectors of different dimensions in one collection."""
+    return f"{COLLECTION_NAME}_{embeddings.space()}"
 
 
 def _ensure_collection(vector_size: int) -> None:
