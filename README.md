@@ -18,6 +18,13 @@ Install requirements again, then from `backend` run `python -m alembic upgrade h
 - Policy answers with source citations; refuses when it finds no evidence
 - LangGraph leave agent: asks for missing details, creates a draft, waits for your Confirm button
 - HR approve/reject (never your own request); conversation history; execution and audit logs
+- LLM monitoring: `GET /api/executions/summary` aggregates executions, statuses, agents,
+  models and token totals (your own runs; HR sees everyone's, without message text)
+- Native OpenAI tool calling at the provider + Toolbox level: strict tool definitions for
+  `get_leave_balance`, `get_leave_requests`, `search_policy` and `create_leave_draft`,
+  parsed `tool_calls`, and an allow-list dispatcher that rejects model-supplied identity
+  arguments and can only create drafts. Chat itself is still routed by the LangGraph
+  workflow above; tool calling does not route chat yet, and Gemini mode does not support it
 
 **No OpenAI key is needed.** Without one, search matches keywords and quotes the policy text.
 With `OPENAI_API_KEY` set, it uses embeddings and writes an answer with citations.
@@ -50,6 +57,19 @@ npm run dev
 ```
 Open http://localhost:5173 and sign in with `employee@technova.example` or `hr@technova.example`.
 
+### Optional: whole app in Docker (not verified)
+`docker compose up -d` still starts PostgreSQL only. The backend and frontend have
+Dockerfiles (`backend/Dockerfile`, built from the repo root; `frontend/Dockerfile`, built
+from `frontend/`, served by nginx which proxies `/api` to the backend) and run under the
+`app` compose profile. After creating `.env` as above:
+```powershell
+docker compose --profile app run --rm backend python -m alembic upgrade head
+docker compose --profile app run --rm backend python -m app.database.seed
+docker compose --profile app up --build   # frontend http://localhost:5173, API :8000
+```
+Docker was not available where this was written, so the images and the `app` profile
+have **not** been build- or run-tested yet.
+
 On macOS/Linux use `python3` and `.venv/bin/python` with forward slashes.
 
 ## API documentation
@@ -61,7 +81,9 @@ From the `workmate-ai` folder:
 ```powershell
 .\.venv\Scripts\python -m pytest
 ```
-Tests use a throwaway SQLite file and never call OpenAI. Retrieval report (after seeding, **backend stopped**):
+Tests use a throwaway SQLite file and never call OpenAI. GitHub Actions
+(`.github/workflows/ci.yml`) runs the same pytest suite on Python 3.12/3.13 and builds
+the frontend on every push and pull request; it needs no secrets. Retrieval report (after seeding, **backend stopped**):
 ```powershell
 cd backend
 ..\.venv\Scripts\python -m app.ai.evaluation.run
@@ -75,8 +97,9 @@ cd backend
 
 ## Switching to OpenAI
 Add the key to `.env`, stop the backend, run `python -m app.database.seed` again (rebuilds the
-search index; HR can also press **Re-index**), and restart. API use is paid. Optional settings are in
-`.env.example`.
+search index; HR can also press **Re-index**), and restart. Each embedding provider/model
+uses its own Qdrant collection, so re-indexing after a switch is required, not optional.
+API use is paid. Optional settings are in `.env.example`.
 
 ## Common errors
 | Error | Fix |
@@ -87,13 +110,16 @@ search index; HR can also press **Re-index**), and restart. API use is paid. Opt
 | Password rejected by PostgreSQL | An old database volume exists: `docker compose down -v` (deletes its data) |
 
 ## Verified and not verified
-See `docs/TEST_REPORT.md`. Real OpenAI calls, Docker, a Qdrant server and Windows are not verified.
+See `docs/TEST_REPORT.md`. Real OpenAI calls (including real tool-calling responses;
+the SDK is tested against hand-written replies only), Docker images and the compose
+`app` profile, a Qdrant server and Windows are not verified.
 
 ## Limitations
 - Not production-ready and not deployed.
 - Keyword mode misses synonyms and English-only wording is assumed.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
-  English keywords. It does not use the LLM.
+  English keywords, rules first; with an API key, structured extraction fills the gaps.
+  Native tool calling is implemented and unit-tested but does not route chat yet (see above).
 - Weekends are excluded from leave days; public holidays are not. Balances do not reset each year.
 - The login token lives in session storage; the rate limit is per server process.
 - No password reset or email verification: anyone who can reach the server can register as an employee.

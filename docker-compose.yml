@@ -17,6 +17,36 @@ services:
     profiles: ["qdrant"]
     ports: ["127.0.0.1:6333:6333"]
     volumes: ["qdrantdata:/qdrant/storage"]
+  # Optional full app: docker compose --profile app up --build
+  # (Plain `docker compose up -d` still starts PostgreSQL only, as before.)
+  # First run: create .env (scripts/setup_env.py), then migrate and seed:
+  #   docker compose --profile app run --rm backend python -m alembic upgrade head
+  #   docker compose --profile app run --rm backend python -m app.database.seed
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["app"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside compose the database host is the postgres service, whatever
+      # DATABASE_URL in .env says for local (non-Docker) runs.
+      DATABASE_URL: postgresql+psycopg://workmate:${POSTGRES_PASSWORD:?run python scripts/setup_env.py first}@postgres:5432/workmate
+      CORS_ORIGINS: http://localhost:5173
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["appdata:/app/data/qdrant"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    profiles: ["app"]
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [backend]
+
 volumes:
   pgdata:
   qdrantdata:
+  appdata:
