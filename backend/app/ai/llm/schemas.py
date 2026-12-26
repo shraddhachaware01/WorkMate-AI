@@ -31,6 +31,16 @@ class LeaveExtraction(BaseModel):
     reason: str | None = None
 
 
+class ToolCall(BaseModel):
+    """One native tool call requested by the model. Arguments are untrusted:
+    the Toolbox allow-list decides what may actually run, and identity is
+    never taken from these arguments."""
+
+    id: str
+    name: str
+    arguments: dict = Field(default_factory=dict)
+
+
 class Ranking(BaseModel):
     """Source IDs ordered from most relevant to least relevant."""
 

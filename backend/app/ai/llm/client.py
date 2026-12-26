@@ -1,6 +1,7 @@
 
 """Model access for OpenAI and Gemini providers."""
 
+import json
 import logging
 from collections.abc import Iterator
 from typing import Protocol
@@ -8,7 +9,7 @@ from typing import Protocol
 from pydantic import BaseModel
 
 from app.ai.llm.config import LLMConfig, llm_config
-from app.ai.llm.schemas import Usage
+from app.ai.llm.schemas import ToolCall, Usage
 
 log = logging.getLogger("workmate.llm")
 
@@ -24,6 +25,9 @@ class LLMProvider(Protocol):
         self, messages: list[dict], schema: type[BaseModel]
     ) -> tuple[BaseModel, Usage]: ...
     def embed(self, texts: list[str]) -> list[list[float]]: ...
+    def complete_with_tools(
+        self, messages: list[dict], tools: list[dict]
+    ) -> tuple[str, list[ToolCall], Usage]: ...
 
 
 class OpenAIProvider:
@@ -102,6 +106,26 @@ class OpenAIProvider:
 
             return parsed, self._usage(response.usage)
 
+        except Exception as error:
+            self._fail(error)
+
+    def complete_with_tools(self, messages, tools):
+        """Native tool calling: the model may request tool calls instead of (or
+        as well as) replying with text. Calls are only parsed here; the
+        Toolbox allow-list decides what actually runs."""
+        try:
+            response = self.client.chat.completions.create(
+                **self._options(messages), tools=tools, tool_choice="auto")
+            message = response.choices[0].message
+            calls = []
+            for call in message.tool_calls or []:
+                arguments = json.loads(call.function.arguments or "{}")
+                if not isinstance(arguments, dict):
+                    raise ValueError("Tool arguments are not an object")
+                calls.append(ToolCall(id=call.id, name=call.function.name,
+                                      arguments=arguments))
+            return ((message.content or "").strip(), calls,
+                    self._usage(response.usage))
         except Exception as error:
             self._fail(error)
 
@@ -248,6 +272,12 @@ class GeminiProvider:
 
         except Exception as error:
             self._fail(error)
+
+    def complete_with_tools(self, messages, tools):
+        # Native tool calling is implemented for the OpenAI provider only.
+        # The chat flow does not depend on it (LangGraph routes), so Gemini
+        # mode is unaffected.
+        raise LLMError("Tool calling is not supported by the Gemini provider")
 
     def embed(self, texts):
         vectors = []
