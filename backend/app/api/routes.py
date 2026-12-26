@@ -316,3 +316,46 @@ def executions(user: User = Depends(current_user), db: Session = Depends(get_db)
              # HR sees operations, not the text of other people's chats
              "result": x.result if x.user_id == user.id else "(private)",
              "user": u.employee.full_name, "at": x.created_at.isoformat()} for x, u in rows]
+
+
+@router.get("/executions/summary")
+def executions_summary(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Aggregate LLM/agent monitoring over the recorded executions.
+
+    Employees see only their own runs; HR sees everyone's (same scoping as
+    /executions, and no message text is included either way). Token totals
+    count only runs that actually called a model; offline runs have no tokens.
+    """
+    scope = [] if user.role == "hr" else [AgentExecution.user_id == user.id]
+
+    def grouped(column):
+        return dict(db.execute(select(column, func.count()).where(*scope)
+                               .group_by(column)).all())
+
+    totals = db.execute(select(
+        func.count(AgentExecution.id),
+        func.coalesce(func.sum(AgentExecution.prompt_tokens), 0),
+        func.coalesce(func.sum(AgentExecution.completion_tokens), 0),
+        func.coalesce(func.sum(AgentExecution.tokens), 0),
+        func.coalesce(func.avg(AgentExecution.duration_ms), 0),
+        func.count(AgentExecution.model),
+    ).where(*scope)).one()
+    by_model = [{"model": model, "executions": count, "prompt_tokens": prompt or 0,
+                 "completion_tokens": completion or 0, "tokens": tokens or 0}
+                for model, count, prompt, completion, tokens in db.execute(
+                    select(AgentExecution.model, func.count(),
+                           func.sum(AgentExecution.prompt_tokens),
+                           func.sum(AgentExecution.completion_tokens),
+                           func.sum(AgentExecution.tokens))
+                    .where(*scope, AgentExecution.model.is_not(None))
+                    .group_by(AgentExecution.model)
+                    .order_by(func.sum(AgentExecution.tokens).desc())).all()]
+    return {"scope": "all" if user.role == "hr" else "own",
+            "executions": totals[0],
+            "executions_with_model": totals[5],
+            "prompt_tokens": totals[1], "completion_tokens": totals[2],
+            "total_tokens": totals[3],
+            "avg_duration_ms": round(float(totals[4])),
+            "by_status": grouped(AgentExecution.status),
+            "by_agent": grouped(AgentExecution.agent),
+            "by_model": by_model}
