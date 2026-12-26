@@ -2,6 +2,46 @@
 
 An employee assistant for **TechNova Solutions Pvt. Ltd.**, a fictional company. All data is synthetic.
 
+## Demo
+
+![WorkMate AI demo: login, dashboard, cited policy answer, leave draft, HR approvals](docs/demo.gif)
+
+_Slideshow of the real app running locally in offline keyword mode (no LLM key) with seeded
+synthetic data. A video version is at [`docs/demo.mp4`](docs/demo.mp4)._
+
+| Login | Dashboard |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Employee dashboard with leave balances](docs/screenshots/02-dashboard.png) |
+| **Cited policy answer** | **Leave draft — Confirm gate** |
+| ![Assistant answer with expanded citation](docs/screenshots/03-assistant-cited-answer.png) | ![Leave draft waiting for Confirm](docs/screenshots/04-leave-draft-confirm.png) |
+| **My Leave** | **HR overview** |
+| ![My Leave](docs/screenshots/05-my-leave.png) | ![HR overview](docs/screenshots/06-hr-overview.png) |
+| **HR approvals** | |
+| ![HR leave approvals](docs/screenshots/07-hr-approvals.png) | |
+
+## Architecture
+
+![WorkMate AI architecture](docs/diagrams/architecture.png)
+
+_Source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg). Same flow in Mermaid:_
+
+```mermaid
+flowchart TB
+  UI[React + Vite<br/>Login · Dashboard · Assistant · Leave · HR] -->|REST + JWT, streaming chat| API[FastAPI<br/>auth + Employee/HR roles]
+  API --> G[LangGraph assistant<br/>allow-listed tools, draft only]
+  API --> SVC[Leave rules service<br/>deterministic rules]
+  G --> RAG[RAG engine<br/>chunk → hybrid search → rerank<br/>citation validator + refusal]
+  G --> SVC
+  SVC --> DB[(PostgreSQL / SQLite<br/>users · leave · conversations<br/>executions + audit logs)]
+  RAG --> Q[(Qdrant<br/>embedded by default)]
+  RAG -. optional .-> LLM[OpenAI / Gemini<br/>embeddings + cited generation]
+  KC[Knowledge Center<br/>10 seeded policies, versions] --> RAG
+```
+
+Confirm and HR approval are ordinary API calls outside the graph, so no prompt can trigger
+them. Without an LLM key the app runs in offline keyword mode and quotes the policy text
+(the banner in the screenshots says so); it does not pretend to be a model answer.
+
 ## New in 0.2
 LLM layer with streaming and token tracking, hybrid search with reranking, page citations, document
 versions, categories, archive and re-index. See `docs/FEATURE_REPORT.md`.
@@ -67,8 +107,16 @@ docker compose --profile app run --rm backend python -m alembic upgrade head
 docker compose --profile app run --rm backend python -m app.database.seed
 docker compose --profile app up --build   # frontend http://localhost:5173, API :8000
 ```
-Docker was not available where this was written, so the images and the `app` profile
-have **not** been build- or run-tested yet.
+Docker was not available in the environment where the screenshots above were taken, so the
+images and the `app` profile have **not** been build- or run-tested yet. What was checked
+statically: `docker-compose.yml` parses (services `postgres`, `qdrant`, `backend`,
+`frontend`; `app`/`qdrant` profiles; health-gated backend dependency), every `COPY` source
+in both Dockerfiles exists in its build context, `.dockerignore` excludes `.env`, nginx
+proxies `/api/` to `backend:8000` with buffering off for streaming, and the frontend
+production build (`npm ci && npm run build`, the same steps as `frontend/Dockerfile`)
+succeeds. The backend itself was run natively (SQLite, offline mode) for the screenshots
+and its test suite passes (56 tests). Treat the Docker path as **unverified** until someone
+runs `docker compose --profile app up --build` on a machine with Docker.
 
 On macOS/Linux use `python3` and `.venv/bin/python` with forward slashes.
 
@@ -92,7 +140,8 @@ cd backend
 ## Try it
 1. "How many days can I work from home?"
 2. "What is my leave balance?"
-3. "I want casual leave next Monday because family function", then press **Confirm and submit**
+3. "Apply for casual leave on 2027-01-05 because family function", then press **Confirm and submit**
+   (a vague date like "next Monday" makes the assistant ask for the end date first)
 4. Sign in as HR and approve it
 
 ## Switching to OpenAI
