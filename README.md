@@ -2,6 +2,8 @@
 
 An employee assistant for **TechNova Solutions Pvt. Ltd.**, a fictional company. All data is synthetic.
 
+> **Live demo:** https://workmate-ai-theta.vercel.app — free-tier demo, first load may take ~1 minute while the backend wakes up. Demo login: employee@technova.example / WorkMateDemo2026 (HR: hr@technova.example, same password). Fictional data only, anyone can change it. Runs key-free in offline keyword mode with cited policy answers; real-LLM proof in progress.
+
 ## Demo
 
 ![WorkMate AI demo: login, dashboard, cited policy answer, leave draft, HR approvals](docs/demo.gif)
@@ -97,7 +99,7 @@ npm run dev
 ```
 Open `http://localhost:5173` and sign in with `employee@technova.example` or `hr@technova.example`.
 
-### Optional: whole app in Docker (not verified)
+### Optional: whole app in Docker
 `docker compose up -d` still starts PostgreSQL only. The backend and frontend have
 Dockerfiles (`backend/Dockerfile`, built from the repo root; `frontend/Dockerfile`, built
 from `frontend/`, served by nginx which proxies `/api` to the backend) and run under the
@@ -107,16 +109,15 @@ docker compose --profile app run --rm backend python -m alembic upgrade head
 docker compose --profile app run --rm backend python -m app.database.seed
 docker compose --profile app up --build   # frontend http://localhost:5173, API :8000
 ```
-Docker was not available in the environment where the screenshots above were taken, so the
-images and the `app` profile have **not** been build- or run-tested yet. What was checked
+The backend Docker image is build- and run-verified on Render, where the live demo
+backend runs (health reports ok, offline mode, index ready). The compose `app`
+profile and frontend image have not been run-tested locally yet. What was checked
 statically: `docker-compose.yml` parses (services `postgres`, `qdrant`, `backend`,
 `frontend`; `app`/`qdrant` profiles; health-gated backend dependency), every `COPY` source
 in both Dockerfiles exists in its build context, `.dockerignore` excludes `.env`, nginx
 proxies `/api/` to `backend:8000` with buffering off for streaming, and the frontend
 production build (`npm ci && npm run build`, the same steps as `frontend/Dockerfile`)
-succeeds. The backend itself was run natively (SQLite, offline mode) for the screenshots
-and its test suite passes (56 tests). Treat the Docker path as **unverified** until someone
-runs `docker compose --profile app up --build` on a machine with Docker.
+succeeds. The backend itself was run natively (SQLite, offline mode) for the screenshots.
 
 On macOS/Linux use `python3` and `.venv/bin/python` with forward slashes.
 
@@ -158,17 +159,21 @@ API use is paid. Optional settings are in `.env.example`.
 | Connection refused on port 5432 | Start Docker, run `docker compose up -d`, or use SQLite |
 | Password rejected by PostgreSQL | An old database volume exists: `docker compose down -v` (deletes its data) |
 
-## Deploy notes (not deployed yet)
-There is no live demo yet; these settings prepare a split deploy (for example
-database on Neon, backend on Render, frontend on Vercel) without changing
-local or Docker behaviour:
+## Deploy notes (live, key-free)
+The live demo is deployed key-free on free tiers: database on Neon, backend
+(Docker) on Render, frontend on Vercel. These settings made that split deploy
+possible without changing local or Docker behaviour:
 
 - Frontend: set `VITE_API_BASE` at build time to the backend API address
   including `/api` (see `frontend/.env.example`). Unset, the app calls the
   relative `/api` through the Vite/nginx proxy, as in local dev and Docker.
 - Backend: the Docker start command binds `$PORT` when the host provides one
   (Render does) and defaults to 8000 locally. The health check follows the
-  same port. Docker itself is still not build- or run-verified.
+  same port. The backend Docker image is build- and run-verified on Render.
+  On Render, the start command first runs migrations and the idempotent seed
+  on every start, which rebuilds the search index (the embedded Qdrant index
+  lives on temporary disk); this makes cold starts slower but keeps policy
+  answers working after restarts and redeploys.
 - Database: `DATABASE_URL` may be pasted exactly as Neon gives it
   (`postgresql://...?sslmode=require`); the app rewrites the scheme to
   `postgresql+psycopg://` for the installed psycopg v3 driver. Keep secrets
@@ -180,12 +185,15 @@ local or Docker behaviour:
   deliberate step.
 
 ## Verified and not verified
-See `docs/TEST_REPORT.md`. Real OpenAI calls (including real tool-calling responses;
-the SDK is tested against hand-written replies only), Docker images and the compose
-`app` profile, a Qdrant server and Windows are not verified.
+See `docs/TEST_REPORT.md`. Verified live: the key-free deploy (Neon + Render +
+Vercel) passes login, cited policy answer, refusal, leave draft + confirm, HR
+approval and own-leave block checks, and the backend Docker image runs on Render.
+Real LLM calls (including real tool-calling responses; the SDK is tested against
+hand-written replies only), the compose `app` profile, a Qdrant server and
+Windows are not verified.
 
 ## Limitations
-- Not production-ready and not deployed.
+- Not production-ready: a free-tier demo with fictional data; first load can be slow while the backend wakes up and rebuilds its search index.
 - Keyword mode misses synonyms and English-only wording is assumed.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
   English keywords, rules first; with an API key, structured extraction fills the gaps.
