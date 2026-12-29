@@ -29,11 +29,13 @@ USER appuser
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/api/health', timeout=4)"
 
 # JWT_SECRET, DATABASE_URL (and optionally an LLM API key) must be supplied
 # at run time; no secrets are baked into the image. Migrations and seeding
 # are explicit steps, e.g.:
 #   docker compose --profile app run --rm backend python -m alembic upgrade head
 #   docker compose --profile app run --rm backend python -m app.database.seed
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Shell form so hosts that inject $PORT (e.g. Render) are honoured;
+# local/Docker default stays 8000.
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}

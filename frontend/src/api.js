@@ -1,7 +1,12 @@
 import axios from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 
-export const api = axios.create({ baseURL: '/api' })
+// Local dev and Docker use the relative '/api' (Vite/nginx proxy). For a split
+// deploy (e.g. Vercel frontend + Render backend) set VITE_API_BASE at build time
+// to the backend API address, e.g. https://your-backend.example.com/api
+const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '') || '/api'
+
+export const api = axios.create({ baseURL: API_BASE })
 
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem('token')
@@ -37,7 +42,7 @@ export function useLoad(url) {
 
 // Reads the server's event stream. axios cannot do this in a browser, so this uses fetch.
 export async function streamChat(body, onEvent) {
-  const response = await fetch('/api/chat/stream', {
+  const response = await fetch(`${API_BASE}/chat/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem('token')}` },
     body: JSON.stringify(body),

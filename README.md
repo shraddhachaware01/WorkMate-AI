@@ -158,6 +158,27 @@ API use is paid. Optional settings are in `.env.example`.
 | Connection refused on port 5432 | Start Docker, run `docker compose up -d`, or use SQLite |
 | Password rejected by PostgreSQL | An old database volume exists: `docker compose down -v` (deletes its data) |
 
+## Deploy notes (not deployed yet)
+There is no live demo yet; these settings prepare a split deploy (for example
+database on Neon, backend on Render, frontend on Vercel) without changing
+local or Docker behaviour:
+
+- Frontend: set `VITE_API_BASE` at build time to the backend API address
+  including `/api` (see `frontend/.env.example`). Unset, the app calls the
+  relative `/api` through the Vite/nginx proxy, as in local dev and Docker.
+- Backend: the Docker start command binds `$PORT` when the host provides one
+  (Render does) and defaults to 8000 locally. The health check follows the
+  same port. Docker itself is still not build- or run-verified.
+- Database: `DATABASE_URL` may be pasted exactly as Neon gives it
+  (`postgresql://...?sslmode=require`); the app rewrites the scheme to
+  `postgresql+psycopg://` for the installed psycopg v3 driver. Keep secrets
+  only in the host's environment settings, never in Git.
+- Also set `CORS_ORIGINS` to the exact frontend origin, run migrations and
+  the seed once against the hosted database, and expect a slow first load
+  if the free-tier backend has to wake up. The app runs key-free in offline
+  keyword mode; adding a paid LLM key to a public deploy is a separate,
+  deliberate step.
+
 ## Verified and not verified
 See `docs/TEST_REPORT.md`. Real OpenAI calls (including real tool-calling responses;
 the SDK is tested against hand-written replies only), Docker images and the compose
