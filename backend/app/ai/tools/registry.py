@@ -99,7 +99,7 @@ class Toolbox:
         rather than raising. The result never contains another employee's data:
         every action is scoped to self.user, the logged-in identity.
         """
-        arguments = arguments or {}
+        arguments = {} if arguments is None else arguments
         if name not in _ALLOWED_ARGS:
             return {"error": f"Unknown tool: {name}"}
         if not isinstance(arguments, dict):

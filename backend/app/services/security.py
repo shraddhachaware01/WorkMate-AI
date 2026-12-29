@@ -45,7 +45,11 @@ def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bear
                              options={"require": ["exp", "sub"]})
     except jwt.PyJWTError:
         raise unauthorized
-    user = db.get(User, int(payload["sub"]))  # role is read from the database, never from the token
+    try:
+        user_id = int(payload["sub"])
+    except (TypeError, ValueError):  # signed but malformed subject: 401, never a 500
+        raise unauthorized
+    user = db.get(User, user_id)  # role is read from the database, never from the token
     if not user:
         raise unauthorized
     return user
