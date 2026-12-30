@@ -4,7 +4,12 @@
 
 An employee assistant for **TechNova Solutions Pvt. Ltd.**, a fictional company. All data is synthetic.
 
-> **Live demo:** https://workmate-ai-theta.vercel.app — free-tier demo, first load may take ~1 minute while the backend wakes up. Demo login: employee@technova.example / WorkMateDemo2026 (HR: hr@technova.example, same password). Fictional data only, anyone can change it. Runs key-free in offline keyword mode with cited policy answers; real-LLM proof in progress.
+Employees lose time hunting through policy documents, and leave requests mean
+manual back-and-forth with HR. WorkMate answers policy questions with citations
+(and refuses when it finds no evidence), and turns a chat request into a leave
+draft the employee confirms and HR approves — no prompt can approve anything.
+
+> **Live demo:** https://workmate-ai-theta.vercel.app — free-tier demo, first load may take ~1 minute while the backend wakes up. Demo login: employee@technova.example / WorkMateDemo2026 (HR: hr@technova.example, same password). Fictional data only; visitors can change leave/demo data, but policy documents are locked read-only on the public demo. Runs key-free in offline keyword mode with cited policy answers; real-LLM mode is implemented but not yet live-verified.
 
 ## Demo
 
@@ -48,7 +53,8 @@ them. Without an LLM key the app runs in offline keyword mode and quotes the pol
 
 ## New in 0.2
 LLM layer with streaming and token tracking, hybrid search with reranking, page citations, document
-versions, categories, archive and re-index. See `docs/FEATURE_REPORT.md`.
+versions, categories, archive and re-index. (Real LLM API calls not yet
+live-verified; the live demo runs offline — see Limitations.)
 
 ## Upgrading from 0.1
 Stop the app. Extract into a new folder and copy your old `.env` (and `workmate.db` if you use SQLite).
@@ -71,7 +77,8 @@ Install requirements again, then from `backend` run `python -m alembic upgrade h
   workflow above; tool calling does not route chat yet, and Gemini mode does not support it
 
 **No OpenAI key is needed.** Without one, search matches keywords and quotes the policy text.
-With `OPENAI_API_KEY` set, it uses embeddings and writes an answer with citations.
+With `OPENAI_API_KEY` set, it is designed to use embeddings and write a cited
+answer (implemented and unit-tested; not yet verified against the real API).
 
 ## Measured results (offline mode, 30 Dec 2026)
 
@@ -89,10 +96,12 @@ Fixes, one commit each: query synonym expansion ("WFH", "appraisal",
 hotel claim), reranking by chunk-body coverage so the answer section wins,
 and an out-of-scope guard (other named companies, impossible places).
 Wrong-section citations: 0 before and after on both sets. The one held-out
-failure is kept honest, not tuned away. Backend tests: 108 passing locally;
+failure is kept honest, not tuned away. Backend tests: 120 passing locally;
 CI runs the same suite plus the frontend build on every push (badge above).
 This measures offline keyword mode only -- real-LLM (Gemini) quality is
-still unmeasured and not claimed.
+still unmeasured and not claimed. The capped Gemini runner is ready and
+mock-tested (hard cap 60 requests, free key on the owner's Mac only);
+see `docs/GEMINI_EVAL.md`. Interview pack: `docs/interview.md`.
 
 ## You need
 Python 3.12 or 3.13, Node.js 22.12+, VS Code. Docker Desktop is optional (for PostgreSQL).
@@ -201,14 +210,16 @@ possible without changing local or Docker behaviour:
   (`postgresql://...?sslmode=require`); the app rewrites the scheme to
   `postgresql+psycopg://` for the installed psycopg v3 driver. Keep secrets
   only in the host's environment settings, never in Git.
-- Also set `CORS_ORIGINS` to the exact frontend origin, run migrations and
+- Also set `DEMO_READONLY_DOCS=true` and `TRUST_PROXY_HEADERS=true` on the
+  demo backend, and `CORS_ORIGINS` to the exact frontend origin, run migrations and
   the seed once against the hosted database, and expect a slow first load
   if the free-tier backend has to wake up. The app runs key-free in offline
   keyword mode; adding a paid LLM key to a public deploy is a separate,
   deliberate step.
 
 ## Verified and not verified
-See `docs/TEST_REPORT.md`. Verified live: the key-free deploy (Neon + Render +
+See `docs/TEST_REPORT.md` (25 Dec snapshot; current suite is 120, above).
+Verified live: the key-free deploy (Neon + Render +
 Vercel) passes login, cited policy answer, refusal, leave draft + confirm, HR
 approval and own-leave block checks, and the backend Docker image runs on Render.
 Real LLM calls (including real tool-calling responses; the SDK is tested against
@@ -227,9 +238,10 @@ Windows are not verified.
 - The out-of-scope guard is a heuristic: a capitalised name absent from the
   policies (another company) or an impossible place ("the moon") is refused,
   but a lowercase company name will not be caught.
-- Rate limits key on the direct client IP. Behind the Render proxy, visitors
-  may share one login/register rate-limit bucket; chat limits are per user.
-  This is a known demo limit, not yet fixed.
+- Rate limits key on the client IP. Behind the Render proxy they use the
+  visitor IP from `CF-Connecting-IP` only when `TRUST_PROXY_HEADERS=true` is
+  set on the demo backend (forwarded headers are spoofable from direct
+  clients, so the flag defaults off); chat limits are per user.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
   English keywords, rules first; with an API key, structured extraction fills the gaps.
   Native tool calling is implemented and unit-tested but does not route chat yet (see above).
