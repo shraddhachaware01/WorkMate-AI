@@ -16,7 +16,8 @@ from app.models import (AgentExecution, Attendance, AuditLog, Conversation, Depa
                         Employee, LeaveBalance, LeaveRequest, Message, User)
 from app.schemas import ChatInput, Decision, LeaveInput, Login, Register
 from app.services import leave
-from app.services.security import (create_token, current_user, hash_password, hr_only, rate_limit,
+from app.services.security import (create_token, current_user, hash_password, hr_documents_writable,
+                                   hr_only, rate_limit,
                                    verify_password)
 
 router = APIRouter(prefix="/api")
@@ -225,7 +226,7 @@ def read_document(document_id: int, user: User = Depends(current_user), db: Sess
 
 @router.post("/documents", status_code=201)
 def upload_document(file: UploadFile = File(...), category: str = Form("General"),
-                    hr: User = Depends(hr_only), db: Session = Depends(get_db)):
+                    hr: User = Depends(hr_documents_writable), db: Session = Depends(get_db)):
     name = Path(file.filename or "").name[:200]
     if Path(name).suffix.lower() not in {".md", ".txt", ".pdf"}:
         raise HTTPException(415, "Upload a .md, .txt or .pdf file")
@@ -252,7 +253,7 @@ def upload_document(file: UploadFile = File(...), category: str = Form("General"
 
 
 @router.post("/documents/reindex")
-def reindex(hr: User = Depends(hr_only), db: Session = Depends(get_db)):
+def reindex(hr: User = Depends(hr_documents_writable), db: Session = Depends(get_db)):
     rate_limit("reindex", 3, 60)
     try:
         count = ingestion.reindex_all(db)
@@ -265,7 +266,7 @@ def reindex(hr: User = Depends(hr_only), db: Session = Depends(get_db)):
 
 
 @router.post("/documents/{document_id}/archive")
-def archive_document(document_id: int, hr: User = Depends(hr_only), db: Session = Depends(get_db)):
+def archive_document(document_id: int, hr: User = Depends(hr_documents_writable), db: Session = Depends(get_db)):
     d = db.get(Document, document_id)
     if not d or not d.is_active:
         raise HTTPException(404, "Document not found")

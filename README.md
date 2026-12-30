@@ -194,6 +194,9 @@ Windows are not verified.
 
 ## Limitations
 - Not production-ready: a free-tier demo with fictional data; first load can be slow while the backend wakes up and rebuilds its search index.
+- On the public demo, document upload, archive and re-index are disabled
+  (`DEMO_READONLY_DOCS=true` on the demo backend), so the public HR login cannot
+  change the policies; HR leave approval still works. Locally the flag is off.
 - Keyword mode misses synonyms and English-only wording is assumed.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
   English keywords, rules first; with an API key, structured extraction fills the gaps.

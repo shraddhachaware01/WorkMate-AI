@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     min_semantic_score: float = 0.30
     llm_rerank: bool = False
 
+    # Public demo guard: when true, HR cannot upload/archive/re-index documents
+    # (leave approval still works). Set DEMO_READONLY_DOCS=true on the demo host.
+    demo_readonly_docs: bool = False
+
     cors_origins: str = "http://localhost:5173"
     token_minutes: int = 120
 

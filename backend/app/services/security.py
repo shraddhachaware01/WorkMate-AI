@@ -61,6 +61,15 @@ def hr_only(user: User = Depends(current_user)) -> User:
     return user
 
 
+def hr_documents_writable(user: User = Depends(hr_only)) -> User:
+    """HR, plus the public-demo lock: with DEMO_READONLY_DOCS=true nobody can
+    upload, archive or re-index policy documents, so a public HR demo login
+    cannot poison or delete the policies. Leave approval is not affected."""
+    if get_settings().demo_readonly_docs:
+        raise HTTPException(403, "Document changes are disabled on the public demo")
+    return user
+
+
 _hits: dict[str, list[float]] = defaultdict(list)
 
 
