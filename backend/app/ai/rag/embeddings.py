@@ -25,6 +25,42 @@ def _stem(word: str) -> str:
     return word[:-1] if word.endswith("e") and len(word) > 4 else word
 
 
+# Query-side synonyms: employees say "WFH" or "appraisal", policies say
+# "work from home" and "performance review". Expansion is query-only and
+# concept-based: a concept counts as covered when ANY of its words appears in
+# a chunk, so synonyms widen recall without diluting the coverage gate.
+# Keys and values are stemmed forms (see _stem). Keep this list small and
+# general workplace vocabulary; never add answer-specific words.
+SYNONYMS: dict[str, set[str]] = {
+    "wfh": {"work", "home", "remote"},
+    "remote": {"work", "home", "wfh"},
+    "appraisal": {"performance", "review"},
+    "claim": {"reimburs"},
+    "reimburs": {"claim"},
+    "expens": {"claim", "reimburs"},
+    "hotel": {"stay"},
+    "vacation": {"leave", "holiday"},
+    "pto": {"leave"},
+    "annual": {"earned"},
+    "sick": {"illness", "medical"},
+    "computer": {"laptop"},
+    "pwd": {"password"},
+    "cours": {"training", "learn"},
+    "training": {"cours", "learn"},
+    "onboard": {"joiner"},
+}
+
+
+def query_concepts(text: str) -> list[set[str]]:
+    """One set per query word: the word plus its synonyms."""
+    return [{word, *SYNONYMS.get(word, set())} for word in terms(text)]
+
+
+def query_terms(text: str) -> set[str]:
+    """Flat expanded query vocabulary, for BM25 / rerank / keyword vectors."""
+    return set().union(*query_concepts(text)) if terms(text) else set()
+
+
 def terms(text: str) -> list[str]:
     return [
         _stem(word)

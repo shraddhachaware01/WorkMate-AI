@@ -10,7 +10,7 @@ import logging
 from app.ai import llm
 from app.ai.llm.prompts import RERANK_SYSTEM, policy_messages
 from app.ai.llm.schemas import Ranking, Usage
-from app.ai.rag.embeddings import terms
+from app.ai.rag.embeddings import query_terms, terms
 from app.config import get_settings
 
 log = logging.getLogger("workmate.rag")
@@ -18,7 +18,7 @@ log = logging.getLogger("workmate.rag")
 
 def heuristic(question: str, candidates: list[dict]) -> list[dict]:
     """Rank candidates without making an external API request."""
-    wanted = set(terms(question))
+    wanted = query_terms(question)
     top = max((c["fused"] for c in candidates), default=1) or 1
 
     def score(candidate: dict) -> float:

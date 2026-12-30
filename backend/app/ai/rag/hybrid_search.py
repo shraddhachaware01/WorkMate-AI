@@ -2,11 +2,11 @@
 import math
 from collections import Counter
 
-from app.ai.rag.embeddings import terms
+from app.ai.rag.embeddings import query_terms, terms
 
 
 def bm25(question: str, documents: dict[int, str], k1: float = 1.5, b: float = 0.75) -> list[int]:
-    query = set(terms(question))
+    query = query_terms(question)
     tokenised = {i: terms(text) for i, text in documents.items()}
     if not query or not tokenised:
         return []

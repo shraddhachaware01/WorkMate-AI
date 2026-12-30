@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from app.ai.llm.schemas import Usage
 from app.ai.rag import embeddings, hybrid_search, reranker, vector_store
-from app.ai.rag.embeddings import terms
+from app.ai.rag.embeddings import query_concepts, query_terms, terms
 from app.config import get_settings
 from app.models import Document, DocumentChunk
 
@@ -15,12 +15,12 @@ def retrieve(db, question: str, category: str | None = None, usage: Usage | None
     if category:
         query = query.where(Document.category == category)
     rows = {c.id: (c, d) for c, d in db.execute(query).all()}
-    wanted = set(terms(question))
-    if not wanted or not rows:
+    concepts = query_concepts(question)
+    if not concepts or not rows:
         return []
     searchable = {i: f"{d.title}. {c.section}. {c.text}" for i, (c, d) in rows.items()}
     keyword = hybrid_search.bm25(question, searchable)[:20]
-    vector = vector_store.search(embeddings.embed([question])[0],
+    vector = vector_store.search(embeddings.embed([" ".join(sorted(query_terms(question)))])[0],
                                  sorted({d.id for _, d in rows.values()}))
     similarity = dict(vector)
     fused = hybrid_search.fuse(keyword, [i for i, _ in vector])
@@ -33,7 +33,7 @@ def retrieve(db, question: str, category: str | None = None, usage: Usage | None
             "chunk_id": i, "doc_id": document.id, "title": document.title, "version": document.version,
             "section": chunk.section, "page": chunk.page, "text": chunk.text, "fused": fused[i],
             "similarity": similarity.get(i, 0.0),
-            "coverage": len(wanted & set(terms(searchable[i]))) / len(wanted)})
+            "coverage": sum(bool(c & set(terms(searchable[i]))) for c in concepts) / len(concepts)})
     semantic = embeddings.is_semantic()
     supported = [c for c in candidates if c["coverage"] >= 0.6
                  or (semantic and c["similarity"] >= settings.min_semantic_score)]
