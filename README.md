@@ -1,5 +1,7 @@
 # WorkMate AI - Intelligent Enterprise Employee Assistant
 
+[![CI](https://github.com/shraddhachaware01/WorkMate-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shraddhachaware01/WorkMate-AI/actions/workflows/ci.yml)
+
 An employee assistant for **TechNova Solutions Pvt. Ltd.**, a fictional company. All data is synthetic.
 
 > **Live demo:** https://workmate-ai-theta.vercel.app — free-tier demo, first load may take ~1 minute while the backend wakes up. Demo login: employee@technova.example / WorkMateDemo2026 (HR: hr@technova.example, same password). Fictional data only, anyone can change it. Runs key-free in offline keyword mode with cited policy answers; real-LLM proof in progress.
