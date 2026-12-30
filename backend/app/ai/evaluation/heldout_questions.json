@@ -1,0 +1,117 @@
+[
+ {
+  "question": "How many casual leave days does every employee receive per calendar year?",
+  "source": "Leave Policy",
+  "section": "Leave types and allocation",
+  "facts": [
+   "8 days of casual leave"
+  ]
+ },
+ {
+  "question": "Must casual leave be submitted before the start date?",
+  "source": "Leave Policy",
+  "section": "Applying for leave",
+  "facts": [
+   "before the start date"
+  ]
+ },
+ {
+  "question": "How many days a week is remote work allowed?",
+  "source": "Work From Home Policy",
+  "section": "Eligibility",
+  "facts": [
+   "2 days per week"
+  ]
+ },
+ {
+  "question": "Which days are working days, Monday to Friday?",
+  "source": "Attendance Policy",
+  "section": "Working hours",
+  "facts": [
+   "Monday to Friday"
+  ]
+ },
+ {
+  "question": "Do expense claims need receipts?",
+  "source": "Expense Policy",
+  "section": "Reimbursement",
+  "facts": [
+   "with receipts"
+  ]
+ },
+ {
+  "question": "Are passwords allowed to be shared?",
+  "source": "It Security Policy",
+  "section": "Passwords",
+  "facts": [
+   "never be shared"
+  ]
+ },
+ {
+  "question": "When do new joiners complete security training?",
+  "source": "Onboarding Guide",
+  "section": "First day",
+  "facts": [
+   "security training on the first day"
+  ]
+ },
+ {
+  "question": "In which months are performance reviews held?",
+  "source": "Performance Review Policy",
+  "section": "Review cycle",
+  "facts": [
+   "April and October"
+  ]
+ },
+ {
+  "question": "Who approves courses for the learning budget?",
+  "source": "Training Policy",
+  "section": "Learning budget",
+  "facts": [
+   "approved by the manager"
+  ]
+ },
+ {
+  "question": "Is retaliation against a person who reports prohibited?",
+  "source": "Code Of Conduct",
+  "section": "Reporting concerns",
+  "facts": [
+   "Retaliation",
+   "prohibited"
+  ]
+ },
+ {
+  "question": "How many public holidays does TechNova give?",
+  "source": "Holiday Policy",
+  "section": "Holiday calendar",
+  "facts": [
+   "10 paid public holidays"
+  ]
+ },
+ {
+  "question": "Must remote employees join scheduled meetings?",
+  "source": "Work From Home Policy",
+  "section": "Expectations",
+  "facts": [
+   "join scheduled meetings"
+  ]
+ },
+ {
+  "question": "What is the wifi password for visitors?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "Can I take my office chair home forever?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "How many leave days does the CEO of Microsoft get?",
+  "source": null,
+  "section": null,
+  "facts": []
+ }
+]

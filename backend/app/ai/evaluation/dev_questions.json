@@ -1,0 +1,344 @@
+[
+ {
+  "question": "How many days of casual leave does an employee receive?",
+  "source": "Leave Policy",
+  "section": "Leave types and allocation",
+  "facts": [
+   "8 days of casual leave"
+  ]
+ },
+ {
+  "question": "How many sick leave days are given per year?",
+  "source": "Leave Policy",
+  "section": "Leave types and allocation",
+  "facts": [
+   "10 days of sick leave"
+  ]
+ },
+ {
+  "question": "How many earned leave days do employees get?",
+  "source": "Leave Policy",
+  "section": "Leave types and allocation",
+  "facts": [
+   "15 days of earned leave"
+  ]
+ },
+ {
+  "question": "Are weekends counted as leave days?",
+  "source": "Leave Policy",
+  "section": "Applying for leave",
+  "facts": [
+   "Weekends are not counted"
+  ]
+ },
+ {
+  "question": "Can sick leave be applied for after the absence?",
+  "source": "Leave Policy",
+  "section": "Applying for leave",
+  "facts": [
+   "Sick leave may be applied for after"
+  ]
+ },
+ {
+  "question": "Who approves a leave request?",
+  "source": "Leave Policy",
+  "section": "Approval",
+  "facts": [
+   "HR manager"
+  ]
+ },
+ {
+  "question": "Can the AI assistant approve leave?",
+  "source": "Leave Policy",
+  "section": "Approval",
+  "facts": [
+   "cannot approve leave"
+  ]
+ },
+ {
+  "question": "Can I WFH?",
+  "source": "Work From Home Policy",
+  "section": "Eligibility",
+  "facts": [
+   "2 days per week"
+  ]
+ },
+ {
+  "question": "How many days can I work from home each week?",
+  "source": "Work From Home Policy",
+  "section": "Eligibility",
+  "facts": [
+   "2 days per week"
+  ]
+ },
+ {
+  "question": "After how many months of service can I work from home?",
+  "source": "Work From Home Policy",
+  "section": "Eligibility",
+  "facts": [
+   "3 months of service"
+  ]
+ },
+ {
+  "question": "What hours must remote employees be online?",
+  "source": "Work From Home Policy",
+  "section": "Expectations",
+  "facts": [
+   "10:00 to 17:00"
+  ]
+ },
+ {
+  "question": "What are the standard working hours?",
+  "source": "Attendance Policy",
+  "section": "Working hours",
+  "facts": [
+   "9:30 to 18:30"
+  ]
+ },
+ {
+  "question": "Arrival after what time is marked late?",
+  "source": "Attendance Policy",
+  "section": "Late arrival",
+  "facts": [
+   "after 10:00 is marked late"
+  ]
+ },
+ {
+  "question": "What happens after three late marks in a month?",
+  "source": "Attendance Policy",
+  "section": "Late arrival",
+  "facts": [
+   "Three late marks"
+  ]
+ },
+ {
+  "question": "How much can I claim for a hotel?",
+  "source": "Expense Policy",
+  "section": "Travel",
+  "facts": [
+   "4000 INR"
+  ]
+ },
+ {
+  "question": "What is the hotel reimbursement limit per night?",
+  "source": "Expense Policy",
+  "section": "Travel",
+  "facts": [
+   "4000 INR per night"
+  ]
+ },
+ {
+  "question": "Within how many days must expense claims be submitted?",
+  "source": "Expense Policy",
+  "section": "Reimbursement",
+  "facts": [
+   "within 30 days"
+  ]
+ },
+ {
+  "question": "When are approved expense claims paid?",
+  "source": "Expense Policy",
+  "section": "Reimbursement",
+  "facts": [
+   "next salary cycle"
+  ]
+ },
+ {
+  "question": "Which class is standard for business travel?",
+  "source": "Expense Policy",
+  "section": "Travel",
+  "facts": [
+   "Economy class"
+  ]
+ },
+ {
+  "question": "How many paid public holidays are there each year?",
+  "source": "Holiday Policy",
+  "section": "Holiday calendar",
+  "facts": [
+   "10 paid public holidays"
+  ]
+ },
+ {
+  "question": "When does HR publish the holiday calendar?",
+  "source": "Holiday Policy",
+  "section": "Holiday calendar",
+  "facts": [
+   "in December"
+  ]
+ },
+ {
+  "question": "What do I get if I work on a public holiday?",
+  "source": "Holiday Policy",
+  "section": "Working on a holiday",
+  "facts": [
+   "compensatory day off"
+  ]
+ },
+ {
+  "question": "Within how many days must a compensatory day off be used?",
+  "source": "Holiday Policy",
+  "section": "Working on a holiday",
+  "facts": [
+   "within 60 days"
+  ]
+ },
+ {
+  "question": "How many characters must passwords have?",
+  "source": "It Security Policy",
+  "section": "Passwords",
+  "facts": [
+   "at least 12 characters"
+  ]
+ },
+ {
+  "question": "Should I enable multi-factor authentication?",
+  "source": "It Security Policy",
+  "section": "Passwords",
+  "facts": [
+   "multi-factor authentication"
+  ]
+ },
+ {
+  "question": "Within how many hours should a lost laptop be reported?",
+  "source": "It Security Policy",
+  "section": "Lost devices",
+  "facts": [
+   "within 2 hours"
+  ]
+ },
+ {
+  "question": "Who do I report a stolen laptop to?",
+  "source": "It Security Policy",
+  "section": "Lost devices",
+  "facts": [
+   "IT Support"
+  ]
+ },
+ {
+  "question": "What do new joiners do on the first day?",
+  "source": "Onboarding Guide",
+  "section": "First day",
+  "facts": [
+   "collect their laptop"
+  ]
+ },
+ {
+  "question": "How long is the probation period?",
+  "source": "Onboarding Guide",
+  "section": "Probation",
+  "facts": [
+   "6 months"
+  ]
+ },
+ {
+  "question": "When is my appraisal?",
+  "source": "Performance Review Policy",
+  "section": "Review cycle",
+  "facts": [
+   "April and October"
+  ]
+ },
+ {
+  "question": "When do performance reviews happen?",
+  "source": "Performance Review Policy",
+  "section": "Review cycle",
+  "facts": [
+   "twice a year"
+  ]
+ },
+ {
+  "question": "How many goals should each employee agree with their manager?",
+  "source": "Performance Review Policy",
+  "section": "Goals",
+  "facts": [
+   "3 to 5 goals"
+  ]
+ },
+ {
+  "question": "What is the yearly learning budget?",
+  "source": "Training Policy",
+  "section": "Learning budget",
+  "facts": [
+   "15000 INR"
+  ]
+ },
+ {
+  "question": "How many hours per month can I spend on training?",
+  "source": "Training Policy",
+  "section": "Learning time",
+  "facts": [
+   "4 hours per month"
+  ]
+ },
+ {
+  "question": "Is harassment tolerated at work?",
+  "source": "Code Of Conduct",
+  "section": "Respect",
+  "facts": [
+   "not tolerated"
+  ]
+ },
+ {
+  "question": "Who should I report conduct concerns to?",
+  "source": "Code Of Conduct",
+  "section": "Reporting concerns",
+  "facts": [
+   "Report conduct concerns to HR"
+  ]
+ },
+ {
+  "question": "What is the maternity insurance premium?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "Can I bring my pet dog to the office?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "What is the CEO's home address?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "Who won the cricket world cup?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "How many casual leave days do employees get at Google?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "Can I work from home on the moon?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "What is the salary of the finance manager?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "Does the company provide a free car?",
+  "source": null,
+  "section": null,
+  "facts": []
+ },
+ {
+  "question": "What is the stock price today?",
+  "source": null,
+  "section": null,
+  "facts": []
+ }
+]
