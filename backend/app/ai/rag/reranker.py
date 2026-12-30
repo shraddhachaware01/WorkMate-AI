@@ -10,7 +10,7 @@ import logging
 from app.ai import llm
 from app.ai.llm.prompts import RERANK_SYSTEM, policy_messages
 from app.ai.llm.schemas import Ranking, Usage
-from app.ai.rag.embeddings import query_terms, terms
+from app.ai.rag.embeddings import query_concepts, query_terms, terms
 from app.config import get_settings
 
 log = logging.getLogger("workmate.rag")
@@ -19,17 +19,28 @@ log = logging.getLogger("workmate.rag")
 def heuristic(question: str, candidates: list[dict]) -> list[dict]:
     """Rank candidates without making an external API request."""
     wanted = query_terms(question)
+    concepts = query_concepts(question)
     top = max((c["fused"] for c in candidates), default=1) or 1
 
     def score(candidate: dict) -> float:
         heading = set(terms(
             f"{candidate['title']} {candidate['section']}"
         ))
+        # Body coverage: query concepts present in the chunk text itself.
+        # Without it, a title/disclaimer chunk (section = document title,
+        # body = "fictional company" note) can outrank the section that
+        # actually contains the answer, because coverage counts title words.
+        body = set(terms(candidate["text"]))
+        body_coverage = (
+            sum(bool(concept & body) for concept in concepts) / len(concepts)
+            if concepts else 0.0
+        )
 
         return (
-            0.6 * candidate["coverage"]
-            + 0.15 * len(wanted & heading) / max(len(wanted), 1)
-            + 0.25 * candidate["fused"] / top
+            0.4 * candidate["coverage"]
+            + 0.35 * body_coverage
+            + 0.1 * len(wanted & heading) / max(len(wanted), 1)
+            + 0.15 * candidate["fused"] / top
         )
 
     return sorted(

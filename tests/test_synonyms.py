@@ -18,9 +18,9 @@ def answer(question):
 
 def test_wfh_abbreviation_answers():
     result = answer("Can I WFH?")
-    # title-level here; citing the Eligibility section (with the 2-days fact)
-    # is the wrong-section fix, tested separately
     assert result["citations"][0]["title"] == "Work From Home Policy"
+    assert result["citations"][0]["section"] == "Eligibility"
+    assert "2 days per week" in result["answer"]
 
 
 def test_appraisal_synonym_answers():
@@ -34,3 +34,10 @@ def test_hotel_claim_cross_section_answers():
     assert result["citations"][0]["title"] == "Expense Policy"
     assert result["citations"][0]["section"] == "Travel"
     assert "4000 INR" in result["answer"]
+
+
+def test_entitlement_question_cites_allocation_section():
+    result = answer("How many casual leave days does every employee receive per calendar year?")
+    assert result["citations"][0]["title"] == "Leave Policy"
+    assert result["citations"][0]["section"] == "Leave types and allocation"
+    assert "8 days of casual leave" in result["answer"]
