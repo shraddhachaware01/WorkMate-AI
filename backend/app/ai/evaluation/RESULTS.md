@@ -29,6 +29,15 @@ Dev failures by type: 3 refused-but-answerable, 2 answered-out-of-scope.
 - Answered out of scope: casual leave "at Google" and work from home
   "on the moon" were answered from TechNova policies.
 
-## After fixes
+## After fixes (30 Dec 2026)
 
-Recorded per fix in the commit history; final table added with the last fix.
+| Set | Overall | Answerable | Refusal | Wrong-section |
+|---|---|---|---|---|
+| Dev (45) | 45/45 | 36/36 | 9/9 | 0 |
+| Held-out (15) | 14/15 | 11/12 | 3/3 | 0 |
+
+Per fix (dev): synonym expansion 40/45 -> 42/45; body-coverage reranking
+42/45 -> 43/45 (answerable 36/36, wrong-section back to 0); out-of-scope
+guard 43/45 -> 45/45 (refusal 9/9). Held-out was run only for baseline and
+final reporting and did not change: its one failure is a refused-but-
+answerable question, kept honest rather than tuned away.

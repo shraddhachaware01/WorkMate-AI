@@ -73,6 +73,27 @@ Install requirements again, then from `backend` run `python -m alembic upgrade h
 **No OpenAI key is needed.** Without one, search matches keywords and quotes the policy text.
 With `OPENAI_API_KEY` set, it uses embeddings and writes an answer with citations.
 
+## Measured results (offline mode, 30 Dec 2026)
+
+60 questions over the 10 seeded fictional policies (45 dev + 15 held-out,
+held-out never tuned on), scored on expected document, section and facts;
+refusal questions must refuse. Runner and full table:
+`backend/app/ai/evaluation/offline_eval.py` and `RESULTS.md` beside it.
+
+| Set | Before fixes | After fixes |
+|---|---|---|
+| Dev (45) | 40/45 (answerable 33/36, refusal 7/9) | 45/45 (36/36, 9/9) |
+| Held-out (15) | 14/15 (11/12, 3/3) | 14/15 (11/12, 3/3) |
+
+Fixes, one commit each: query synonym expansion ("WFH", "appraisal",
+hotel claim), reranking by chunk-body coverage so the answer section wins,
+and an out-of-scope guard (other named companies, impossible places).
+Wrong-section citations: 0 before and after on both sets. The one held-out
+failure is kept honest, not tuned away. Backend tests: 108 passing locally;
+CI runs the same suite plus the frontend build on every push (badge above).
+This measures offline keyword mode only -- real-LLM (Gemini) quality is
+still unmeasured and not claimed.
+
 ## You need
 Python 3.12 or 3.13, Node.js 22.12+, VS Code. Docker Desktop is optional (for PostgreSQL).
 
@@ -199,7 +220,16 @@ Windows are not verified.
 - On the public demo, document upload, archive and re-index are disabled
   (`DEMO_READONLY_DOCS=true` on the demo backend), so the public HR login cannot
   change the policies; HR leave approval still works. Locally the flag is off.
-- Keyword mode misses synonyms and English-only wording is assumed.
+- Keyword mode is not semantic search: offline vectors are hashed keywords,
+  with a small hand-written synonym list ("WFH", "appraisal"). It still misses
+  many synonyms and assumes English wording. The citation check proves a cited
+  passage exists, not that it supports the answer.
+- The out-of-scope guard is a heuristic: a capitalised name absent from the
+  policies (another company) or an impossible place ("the moon") is refused,
+  but a lowercase company name will not be caught.
+- Rate limits key on the direct client IP. Behind the Render proxy, visitors
+  may share one login/register rate-limit bucket; chat limits are per user.
+  This is a known demo limit, not yet fixed.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
   English keywords, rules first; with an API key, structured extraction fills the gaps.
   Native tool calling is implemented and unit-tested but does not route chat yet (see above).
