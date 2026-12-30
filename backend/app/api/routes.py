@@ -17,7 +17,7 @@ from app.models import (AgentExecution, Attendance, AuditLog, Conversation, Depa
 from app.schemas import ChatInput, Decision, LeaveInput, Login, Register
 from app.services import leave
 from app.services.security import (create_token, current_user, hash_password, hr_documents_writable,
-                                   hr_only, rate_limit,
+                                   client_ip, hr_only, rate_limit,
                                    verify_password)
 
 router = APIRouter(prefix="/api")
@@ -50,7 +50,7 @@ def departments(db: Session = Depends(get_db)):
 
 @router.post("/auth/register", status_code=201)
 def register(data: Register, request: Request, db: Session = Depends(get_db)):
-    rate_limit(f"register:{request.client.host}", 5, 60)
+    rate_limit(f"register:{client_ip(request)}", 5, 60)
     department = db.scalar(select(Department).where(Department.name == data.department))
     if not department:
         raise HTTPException(422, "Unknown department")
@@ -72,8 +72,8 @@ def register(data: Register, request: Request, db: Session = Depends(get_db)):
 
 @router.post("/auth/login")
 def login(data: Login, request: Request, db: Session = Depends(get_db)):
-    rate_limit(f"login-ip:{request.client.host}", 30, 60)
-    rate_limit(f"login:{request.client.host}:{data.email.lower()}", 8, 60)
+    rate_limit(f"login-ip:{client_ip(request)}", 30, 60)
+    rate_limit(f"login:{client_ip(request)}:{data.email.lower()}", 8, 60)
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     # always do the slow hash check, so timing does not reveal which emails exist
     valid = verify_password(data.password, user.password_hash if user else _DUMMY_HASH)

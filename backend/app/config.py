@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     # (leave approval still works). Set DEMO_READONLY_DOCS=true on the demo host.
     demo_readonly_docs: bool = False
 
+    # Only enable behind Render/Cloudflare, which sets CF-Connecting-IP.
+    # Default off: client-IP headers from direct clients are spoofable, so
+    # rate limiting keys on the real connection IP unless this is set.
+    trust_proxy_headers: bool = False
+
     cors_origins: str = "http://localhost:5173"
     token_minutes: int = 120
 

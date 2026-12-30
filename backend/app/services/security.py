@@ -1,4 +1,5 @@
 import hashlib
+import ipaddress
 import hmac
 import os
 import time
@@ -72,6 +73,22 @@ def hr_documents_writable(user: User = Depends(hr_only)) -> User:
 
 _hits: dict[str, list[float]] = defaultdict(list)
 
+
+def client_ip(request) -> str:
+    """Rate-limit identity. Behind Render's proxy every visitor otherwise
+    shares the proxy IP and one login/register bucket. Only when
+    TRUST_PROXY_HEADERS=true (set on Render, never where the app is directly
+    reachable) do we read CF-Connecting-IP, which Cloudflare sets and a
+    client-supplied copy is rejected upstream. X-Forwarded-For is NOT used:
+    proxies append to it, so its first entry is visitor-written and spoofable
+    to rotate buckets. Invalid values fall back to the connection IP."""
+    if get_settings().trust_proxy_headers:
+        candidate = request.headers.get("cf-connecting-ip", "").strip()
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            pass
+    return request.client.host if request.client else "unknown"
 
 def rate_limit(key: str, limit: int, seconds: int) -> None:
     """In-memory limiter; enough for a single server process."""
