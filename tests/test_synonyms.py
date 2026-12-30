@@ -41,3 +41,18 @@ def test_entitlement_question_cites_allocation_section():
     assert result["citations"][0]["title"] == "Leave Policy"
     assert result["citations"][0]["section"] == "Leave types and allocation"
     assert "8 days of casual leave" in result["answer"]
+
+
+def test_other_company_question_refused():
+    result = answer("How many casual leave days do employees get at Google?")
+    assert not result["citations"]
+
+
+def test_impossible_location_refused():
+    result = answer("Can I work from home on the moon?")
+    assert not result["citations"]
+
+
+def test_technova_and_month_names_not_blocked():
+    assert answer("How many public holidays does TechNova give?")["citations"]
+    assert answer("In which months are performance reviews held, April or October?")["citations"]
