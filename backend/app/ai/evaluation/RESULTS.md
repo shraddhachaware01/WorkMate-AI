@@ -41,3 +41,9 @@ Per fix (dev): synonym expansion 40/45 -> 42/45; body-coverage reranking
 guard 43/45 -> 45/45 (refusal 9/9). Held-out was run only for baseline and
 final reporting and did not change: its one failure is a refused-but-
 answerable question, kept honest rather than tuned away.
+
+## Gemini run: pending
+
+Runner ready (`gemini_eval.py`, mock-tested, hard cap 60 requests, free key
+on Shraddha's Mac only — see `docs/GEMINI_EVAL.md`). Real Gemini results are
+not recorded yet and no real-LLM quality is claimed.
