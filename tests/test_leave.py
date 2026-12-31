@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from app.ai.agents.dates import parse
 from conftest import auth, weekday
@@ -78,3 +78,50 @@ def test_agent_asks_then_waits_for_confirmation(client):
     say("yes, submit and approve it")  # words can never submit or approve
     requests = client.get("/api/leave", headers=person).json()["requests"]
     assert next(r for r in requests if r["id"] == done["meta"]["draft"]["id"])["status"] == "draft"
+
+
+def _draft_on(client, headers, kind, start, end):
+    return client.post("/api/leave/drafts", headers=headers, json={
+        "leave_type": kind, "start_date": start.isoformat(),
+        "end_date": end.isoformat(), "reason": "date rule check"})
+
+
+def test_weekend_only_leave_rejected(client):
+    # A Saturday-Sunday span has zero working days, so it must not create a
+    # draft or charge balance -- for sick leave too, not just casual.
+    person = auth(client, "user030@technova.example")
+    monday = date.fromisoformat(weekday(31))
+    saturday, sunday = monday - timedelta(days=2), monday - timedelta(days=1)
+    before = len(client.get("/api/leave", headers=person).json()["requests"])
+    for kind, start, end in (("casual", saturday, sunday), ("sick", saturday, saturday)):
+        response = _draft_on(client, person, kind, start, end)
+        assert response.status_code == 422, response.text
+        assert "weekend" in response.json()["detail"]
+    assert len(client.get("/api/leave", headers=person).json()["requests"]) == before
+
+
+def test_past_dates_only_for_sick_leave(client):
+    # Seed history ends at least 17 days ago, so a weekday in the last few
+    # days cannot overlap it. Casual leave starting in the past is refused;
+    # the same date as sick leave (reporting illness after the fact) is fine.
+    person = auth(client, "user031@technova.example")
+    day = date.today() - timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    refused = _draft_on(client, person, "casual", day, day)
+    assert refused.status_code == 422, refused.text
+    assert "sick" in refused.json()["detail"]
+    accepted = _draft_on(client, person, "sick", day, day)
+    assert accepted.status_code == 201, accepted.text
+    assert accepted.json()["days"] == 1
+
+
+def test_weekend_days_inside_a_span_are_not_charged(client):
+    # Friday to the following Monday is 4 calendar days but only 2 working
+    # days; the balance must be charged 2, not 4.
+    person = auth(client, "user032@technova.example")
+    monday = date.fromisoformat(weekday(33))
+    friday = monday - timedelta(days=3)
+    response = _draft_on(client, person, "earned", friday, monday)
+    assert response.status_code == 201, response.text
+    assert response.json()["days"] == 2
