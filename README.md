@@ -96,7 +96,7 @@ Fixes, one commit each: query synonym expansion ("WFH", "appraisal",
 hotel claim), reranking by chunk-body coverage so the answer section wins,
 and an out-of-scope guard (other named companies, impossible places).
 Wrong-section citations: 0 before and after on both sets. The one held-out
-failure is kept honest, not tuned away. Backend tests: 123 passing locally;
+failure is kept honest, not tuned away. Backend tests: 134 passing locally;
 CI runs the same suite plus the frontend build on every push (badge above).
 This measures offline keyword mode only -- real-LLM (Gemini) quality is
 still unmeasured and not claimed. The capped Gemini runner is ready and
@@ -218,7 +218,7 @@ possible without changing local or Docker behaviour:
   deliberate step.
 
 ## Verified and not verified
-See `docs/TEST_REPORT.md` (25 Dec snapshot; current suite is 123, above).
+See `docs/TEST_REPORT.md` (25 Dec snapshot; current suite is 134, above).
 Verified live: the key-free deploy (Neon + Render +
 Vercel) passes login, cited policy answer, refusal, leave draft + confirm, HR
 approval and own-leave block checks, and the backend Docker image runs on Render.
