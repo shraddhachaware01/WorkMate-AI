@@ -98,10 +98,33 @@ def space() -> str:
     return re.sub(r"[^a-z0-9]+", "_", identity.lower())
 
 
+def mode() -> str:
+    """Honest label for the active embedding space.
+
+    With a provider key, vectors come from that provider's embedding model
+    (semantic). Without one, vectors are hashed keywords -- useful offline,
+    but NOT semantic, and never labelled as such.
+    """
+    if not is_semantic():
+        return "keyword-hashed (not semantic)"
+    config = llm_config()
+    return f"semantic ({config.provider}/{config.embedding_model})"
+
+
 def embed(texts: list[str]) -> list[list[float]]:
     provider = llm.get_provider()
 
-    if provider:
-        return provider.embed(texts)
+    if not provider:
+        return [_keyword_vector(text) for text in texts]
 
-    return [_keyword_vector(text) for text in texts]
+    vectors = provider.embed(texts)
+    # A provider returning the wrong count, mixed dimensions, empty or
+    # non-finite vectors would silently corrupt the index; refuse instead.
+    if len(vectors) != len(texts) or not vectors and texts:
+        raise llm.LLMError("Embedding provider returned wrong vector count")
+    dims = {len(v) for v in vectors}
+    if len(dims) > 1 or dims == {0}:
+        raise llm.LLMError("Embedding provider returned inconsistent dimensions")
+    if any(not math.isfinite(x) for v in vectors for x in v):
+        raise llm.LLMError("Embedding provider returned non-finite values")
+    return vectors

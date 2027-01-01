@@ -39,7 +39,7 @@ def session_for(user: User) -> dict:
 @router.get("/health")
 def health(db: Session = Depends(get_db)):
     return {"status": "ok", "ai_mode": "llm" if llm.enabled() else "offline",
-            "search": "semantic+keyword" if embeddings.is_semantic() else "keyword",
+            "search": embeddings.mode(),
             "index_ready": ingestion.index_ready(db)}
 
 
