@@ -274,10 +274,47 @@ class GeminiProvider:
             self._fail(error)
 
     def complete_with_tools(self, messages, tools):
-        # Native tool calling is implemented for the OpenAI provider only.
-        # The chat flow does not depend on it (LangGraph routes), so Gemini
-        # mode is unaffected.
-        raise LLMError("Tool calling is not supported by the Gemini provider")
+        """Gemini function calling: convert the shared tool definitions to
+        function declarations and parse function_call parts. Calls are only
+        parsed here; the Toolbox allow-list decides what actually runs."""
+        from google.genai import types
+
+        try:
+            declarations = []
+            for tool in tools:
+                fn = tool["function"]
+                params = fn["parameters"]
+                properties = {}
+                for name, spec in params["properties"].items():
+                    enum = [e for e in spec.get("enum", []) if e is not None]
+                    properties[name] = types.Schema(
+                        type=types.Type.STRING,
+                        description=spec.get("description"),
+                        enum=enum or None)
+                declarations.append(types.FunctionDeclaration(
+                    name=fn["name"], description=fn["description"],
+                    parameters=types.Schema(
+                        type=types.Type.OBJECT, properties=properties,
+                        required=params.get("required") or None)))
+            system_instruction, contents = self._convert_messages(messages)
+            config = self._generation_config(system_instruction)
+            config.tools = [types.Tool(function_declarations=declarations)]
+            response = self.client.models.generate_content(
+                model=self.config.model, contents=contents, config=config)
+            calls, texts = [], []
+            for candidate in response.candidates or []:
+                for part in candidate.content.parts or []:
+                    call = getattr(part, "function_call", None)
+                    if call is not None:
+                        args = dict(call.args or {})
+                        calls.append(ToolCall(id=f"gemini-{len(calls)}",
+                                              name=call.name, arguments=args))
+                    elif getattr(part, "text", None):
+                        texts.append(part.text)
+            return ("".join(texts).strip(), calls,
+                    self._usage(response.usage_metadata))
+        except Exception as error:
+            self._fail(error)
 
     def embed(self, texts):
         vectors = []

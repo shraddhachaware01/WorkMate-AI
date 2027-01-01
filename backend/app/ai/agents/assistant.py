@@ -14,8 +14,9 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
+from app.ai import llm
 from app.ai.agents.extraction import extract
-from app.ai.tools.registry import Toolbox
+from app.ai.tools.registry import TOOL_DEFINITIONS, Toolbox
 from app.models import AgentExecution
 from app.services.leave import serialize
 
@@ -31,6 +32,7 @@ class State(TypedDict, total=False):
     slots: dict
     awaiting: str | None
     intent: str
+    tool_call: dict
     reply: str
     meta: dict
     trail: list
@@ -41,6 +43,24 @@ def build(tools: Toolbox):
         return {**changes, "trail": [*state.get("trail", []), name]}
 
     def route(state):
+        # LLM mode: let the model request a tool; the Toolbox gatekeeper
+        # decides if it runs. Offline mode and mid-conversation slot filling
+        # keep the deterministic regex routing below.
+        if not state.get("awaiting") and llm.enabled():
+            try:
+                _text, calls, used = llm.get_provider().complete_with_tools(
+                    [{"role": "system", "content":
+                      "You are WorkMate, an employee assistant. Use a tool when the "
+                      "employee asks about leave balance, leave requests, company "
+                      "policy, or wants leave prepared. Never invent identity."},
+                     {"role": "user", "content": state["message"]}], TOOL_DEFINITIONS)
+                tools.usage.add(used)
+                if calls:
+                    call = calls[0]
+                    return step(state, "route_llm_tool", intent="tool",
+                                tool_call={"name": call.name, "arguments": call.arguments})
+            except Exception:
+                pass  # provider without tool support / outage: regex routing
         text = state["message"].lower()
         if state.get("awaiting") and re.fullmatch(r"\s*(cancel|stop|never ?mind)\W*", text):
             intent = "abort"
@@ -113,21 +133,47 @@ def build(tools: Toolbox):
                     meta={"draft": serialize(request)},
                     reply="Please check the details. Nothing is submitted until you press Confirm.")
 
+    def tool(state):
+        call = state.get("tool_call") or {}
+        result = tools.call_tool(call.get("name", ""), call.get("arguments"))
+        if "error" in result:
+            return step(state, "tool_rejected", meta={},
+                        reply=f"I could not do that: {result['error']}")
+        if "draft" in result:
+            return step(state, "await_confirmation", slots={}, awaiting=None,
+                        meta={"draft": result["draft"]},
+                        reply="Please check the details. Nothing is submitted until you press Confirm.")
+        if "balances" in result:
+            lines = [f"{b['leave_type'].title()}: {b['available']} available "
+                     f"({b['used']} used, {b['pending']} pending, {b['allocated']} allocated)"
+                     for b in result["balances"]]
+            return step(state, "tool_balance", meta={}, reply="Your leave balance:\n" + "\n".join(lines))
+        if "requests" in result:
+            lines = [f"#{r['id']}: {r['leave_type']}, {r['start_date']} to {r['end_date']}, {r['status']}"
+                     for r in result["requests"]]
+            return step(state, "tool_status", meta={},
+                        reply="Your recent requests:\n" + "\n".join(lines) if lines
+                        else "You have no submitted leave requests.")
+        return step(state, "tool_policy",
+                    meta={"citations": result["citations"], "mode": result["mode"],
+                          "confidence": result["confidence"]},
+                    reply=result["answer"])
+
     graph = StateGraph(State)
     for name, node in [("route", route), ("abort", abort), ("balance", balance), ("status", status),
-                       ("policy", policy), ("collect", collect), ("draft", draft)]:
+                       ("policy", policy), ("collect", collect), ("draft", draft), ("tool", tool)]:
         graph.add_node(name, node)
     graph.add_edge(START, "route")
     graph.add_conditional_edges("route", lambda s: s["intent"],
                                 {"abort": "abort", "balance": "balance", "status": "status",
-                                 "policy": "policy", "leave": "collect"})
+                                 "policy": "policy", "leave": "collect", "tool": "tool"})
     graph.add_conditional_edges("collect", lambda s: END if s.get("awaiting") else "draft", [END, "draft"])
-    for name in ("abort", "balance", "status", "policy", "draft"):
+    for name in ("abort", "balance", "status", "policy", "draft", "tool"):
         graph.add_edge(name, END)
     return graph.compile()
 
 
-AGENTS = {"policy": "Knowledge Assistant", "balance": "Employee Information",
+AGENTS = {"tool": "Tool Agent", "policy": "Knowledge Assistant", "balance": "Employee Information",
           "status": "Employee Information", "leave": "Leave Agent", "abort": "Leave Agent"}
 
 
