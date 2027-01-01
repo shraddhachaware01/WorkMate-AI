@@ -50,5 +50,9 @@ def answer(db, question: str, category: str | None = None,
     except llm.LLMError:
         notice = "The AI model is unavailable, so here is the policy text itself."
         return quote()
-    numbers = citation_validator.validate(text, len(passages))
-    return result(text, numbers, "llm") if numbers else result(UNKNOWN, [], "none")
+    numbers = citation_validator.validate_support(text, passages)
+    if numbers:
+        return result(text, numbers, "llm")
+    # Unsupported or uncited claim: never show it. Quote the policy itself.
+    notice = "I could not verify that answer against the policy, so here is the policy text itself."
+    return quote()

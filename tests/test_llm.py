@@ -71,7 +71,9 @@ def test_streaming_and_token_tracking(client, employee, model):
 @pytest.mark.parametrize("bad", ["Probation is 2 years.", "Probation is 2 years [9]."])
 def test_uncited_or_invented_citation_is_rejected(client, employee, model, bad):
     model.text = bad
-    assert stream(client, employee)[-1]["reply"] == UNKNOWN
+    reply = stream(client, employee)[-1]["reply"]
+    # The unsupported claim is never shown; the policy text itself is quoted.
+    assert "Probation is 2 years" not in reply and "could not verify" in reply
 
 
 def test_model_outage_falls_back_to_policy_text(client, employee, model):
