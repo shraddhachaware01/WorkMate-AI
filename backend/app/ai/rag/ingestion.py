@@ -144,3 +144,28 @@ def index_ready(db) -> bool:
         vector_store.count() >= (expected or 0)
         and bool(expected)
     )
+
+
+def restore_seed_documents(db) -> int:
+    """Reactivate archived seed policies and re-index them. Idempotent.
+
+    Only seed documents (uploaded_by is None, title matches a file in
+    data/policies) are restored, and only when no active version of that
+    title exists -- a newer uploaded version is never shadowed.
+    """
+    from app.config import ROOT
+
+    seed_titles = {path.stem.replace("_", " ").title()
+                   for path in (ROOT / "data" / "policies").glob("*.md")}
+    active_titles = set(db.scalars(select(Document.title).where(Document.is_active)))
+    restored = 0
+    for document in db.scalars(select(Document).where(
+            Document.uploaded_by.is_(None), Document.is_active.is_(False))):
+        if document.title in seed_titles and document.title not in active_titles:
+            document.is_active = True
+            index(db, document)
+            active_titles.add(document.title)
+            restored += 1
+    if restored:
+        db.commit()
+    return restored

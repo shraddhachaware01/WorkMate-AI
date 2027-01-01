@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     # rate limiting keys on the real connection IP unless this is set.
     trust_proxy_headers: bool = False
 
+    # Demo repair: when true, startup reactivates archived seed policies
+    # (e.g. archived by a public-demo visitor before the document lock).
+    # Default off; set RESTORE_SEED_DOCS=true on the demo host to restore.
+    restore_seed_docs: bool = False
+
     cors_origins: str = "http://localhost:5173"
     token_minutes: int = 120
 

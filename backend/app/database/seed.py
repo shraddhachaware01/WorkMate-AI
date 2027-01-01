@@ -99,6 +99,8 @@ if __name__ == "__main__":
             for d in db.scalars(select(Document)):  # categorise documents from v0.1
                 if d.category == "General" and d.uploaded_by is None:
                     d.category = CATEGORY.get(d.title, "HR")
+            if get_settings().restore_seed_docs:
+                print(f"Restored {ingestion.restore_seed_documents(db)} archived seed documents.")
             print(f"Already seeded. Rebuilt search index for {ingestion.reindex_all(db)} documents.")
         else:
             seed(db, password)
