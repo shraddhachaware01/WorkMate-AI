@@ -2,7 +2,7 @@
 
 Honest status first: live demo https://workmate-ai-theta.vercel.app runs
 key-free in **offline keyword mode** on fictional TechNova data. Tests
-120/120, CI green, offline eval dev 45/45 and held-out 14/15. Real Gemini
+153/153, CI green, offline eval dev 45/45 and held-out 14/15. Real Gemini
 proof is pending (runner ready, hard cap 60 requests, free key on my Mac —
 see `docs/GEMINI_EVAL.md`). Nothing below claims more than that.
 
@@ -49,10 +49,12 @@ Confidence labels are rough evidence labels, not probabilities.
 - **Offline-first demo:** Rs0, no key to leak. Trade-off: hashed-keyword
   vectors (MD5 of stemmed terms, 1024 dims) are **not semantic** — "WFH"
   only matches "work from home" because of a small synonym list.
-- **Citation check is existence-only:** it proves `[1]` was retrieved, not
-  that the passage supports the sentence.
-- **Tool calling does not route chat** (LangGraph regex does). OpenAI-format
-  tool calling is unit-tested; the Gemini provider raises "not supported".
+- **Citation support check is lexical:** numbers and >=half the content
+  concepts must appear in the cited passage, else quote the policy. Catches
+  invented numbers; not proof of meaning; paraphrase can false-reject.
+- **Tool calling routes chat only in LLM mode** (model requests, Toolbox
+  gatekeeper decides, draft-only write). Both providers mock-tested; real
+  Gemini tool choices unverified. Offline routing stays regex/LangGraph.
 - **Rate limits** are in-memory; login/register key on client IP, so behind
   the Render proxy visitors may share one bucket (known, documented).
 - Not built: IT agent, MCP connection, Evaluation Lab UI, password reset,
@@ -93,7 +95,7 @@ after verifying green runs.
 4. **Why hybrid BM25 + vector?** Exact terms plus fuzzy match; RRF fuses
    ranks. Offline vector is hashed keywords, so gain is modest for now.
 5. **How do you stop hallucination?** Coverage gate, refusal, extractive
-   quotes, citation validation. Limit: existence is not support.
+   quotes, citation support validation. Limit: lexical, not meaning.
 6. **Why did "Can I WFH?" fail?** Vocabulary mismatch; query-side synonym
    expansion with concept coverage. Limit: hand-written list.
 7. **Why wrong section first?** Title words inflated coverage; body-coverage
@@ -103,7 +105,7 @@ after verifying green runs.
 9. **Where is the agency?** LangGraph state, slot-filling, tools, drafts.
    Routing is regex by design — deterministic, safe, cheap for 4 intents.
 10. **Tool-calling safety?** Allow-list, strict schemas, identity from
-    login, draft-only. Limit: OpenAI format only, Gemini unsupported.
+    login, draft-only. Limit: mock-tested; real Gemini run pending.
 11. **Can AI approve leave?** No. Confirm and HR decision are API calls
     outside the graph; HR cannot decide their own request.
 12. **Auth/roles?** scrypt + JWT, role from DB, HR-only dependencies,
@@ -113,8 +115,8 @@ after verifying green runs.
     refusal scoring, baseline -> fix -> remeasure per commit.
 14. **Why is the demo slow?** Vercel + Render + Neon free tiers; wake-up
     plus migrate/seed/index rebuild. Not production infrastructure.
-15. **What next?** Capped Gemini eval, semantic embeddings live,
-    proxy-aware rate limiting, learned reranker, password reset.
+15. **What next?** Capped Gemini eval on my Mac, then MCP server over the
+    same Toolbox, learned reranker, password reset. See docs/ROADMAP.md.
 
 ## Explain-back questions (2 per sprint slice)
 

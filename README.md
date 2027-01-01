@@ -70,15 +70,20 @@ Install requirements again, then from `backend` run `python -m alembic upgrade h
 - HR approve/reject (never your own request); conversation history; execution and audit logs
 - LLM monitoring: `GET /api/executions/summary` aggregates executions, statuses, agents,
   models and token totals (your own runs; HR sees everyone's, without message text)
-- Native OpenAI tool calling at the provider + Toolbox level: strict tool definitions for
+- Native tool calling for both providers (OpenAI `tool_calls`, Gemini function
+  calling; mock-transport tested, real API not yet verified): strict tool definitions for
   `get_leave_balance`, `get_leave_requests`, `search_policy` and `create_leave_draft`,
-  parsed `tool_calls`, and an allow-list dispatcher that rejects model-supplied identity
-  arguments and can only create drafts. Chat itself is still routed by the LangGraph
-  workflow above; tool calling does not route chat yet, and Gemini mode does not support it
+  and an allow-list Toolbox dispatcher that rejects model-supplied identity
+  arguments and can only create drafts. In LLM mode the model may request a tool
+  and the gatekeeper decides if it runs; offline mode keeps deterministic
+  LangGraph regex routing. Submitting still needs the employee's Confirm button
 
-**No OpenAI key is needed.** Without one, search matches keywords and quotes the policy text.
-With `OPENAI_API_KEY` set, it is designed to use embeddings and write a cited
-answer (implemented and unit-tested; not yet verified against the real API).
+**No API key is needed.** Without one, search matches keywords (hashed-keyword
+vectors, labelled "not semantic" in `/api/health`) and quotes the policy text.
+With a Gemini/OpenAI key set, embeddings come from that provider's embedding
+model and answers are written by the model, then checked by the citation
+support validator (implemented and mock-tested; not yet verified against the
+real API -- see the capped Gemini eval in `docs/GEMINI_EVAL.md`).
 
 ## Measured results (offline mode, 30 Dec 2026)
 
@@ -96,7 +101,7 @@ Fixes, one commit each: query synonym expansion ("WFH", "appraisal",
 hotel claim), reranking by chunk-body coverage so the answer section wins,
 and an out-of-scope guard (other named companies, impossible places).
 Wrong-section citations: 0 before and after on both sets. The one held-out
-failure is kept honest, not tuned away. Backend tests: 134 passing locally;
+failure is kept honest, not tuned away. Backend tests: 153 passing locally;
 CI runs the same suite plus the frontend build on every push (badge above).
 This measures offline keyword mode only -- real-LLM (Gemini) quality is
 still unmeasured and not claimed. The capped Gemini runner is ready and
@@ -218,7 +223,7 @@ possible without changing local or Docker behaviour:
   deliberate step.
 
 ## Verified and not verified
-See `docs/TEST_REPORT.md` (25 Dec snapshot; current suite is 134, above).
+See `docs/TEST_REPORT.md` (25 Dec snapshot; current suite is 153, above). Roadmap: `docs/ROADMAP.md`.
 Verified live: the key-free deploy (Neon + Render +
 Vercel) passes login, cited policy answer, refusal, leave draft + confirm, HR
 approval and own-leave block checks, and the backend Docker image runs on Render.
@@ -233,8 +238,11 @@ Windows are not verified.
   change the policies; HR leave approval still works. Locally the flag is off.
 - Keyword mode is not semantic search: offline vectors are hashed keywords,
   with a small hand-written synonym list ("WFH", "appraisal"). It still misses
-  many synonyms and assumes English wording. The citation check proves a cited
-  passage exists, not that it supports the answer.
+  many synonyms and assumes English wording. The citation support check is
+  lexical: every number and at least half the content concepts in a sentence
+  must appear in its cited passage, else the policy text is quoted instead.
+  That catches invented numbers and unsupported claims, but it is not proof
+  of meaning, and a heavily paraphrased true answer can be rejected.
 - The out-of-scope guard is a heuristic: a capitalised name absent from the
   policies (another company) or an impossible place ("the moon") is refused,
   but a lowercase company name will not be caught.
@@ -244,10 +252,14 @@ Windows are not verified.
   clients, so the flag defaults off); chat limits are per user.
 - The leave parser understands simple dates (`2027-01-05`, `5 January`, `tomorrow`, `next Monday`) and
   English keywords, rules first; with an API key, structured extraction fills the gaps.
-  Native tool calling is implemented and unit-tested but does not route chat yet (see above).
+  Native tool calling (both providers) is mock-tested only; real-model tool
+  choices are unverified until the capped Gemini run.
 - Weekends are excluded from leave days; public holidays are not. Balances do not reset each year.
 - The login token lives in session storage; the rate limit is per server process.
 - No password reset or email verification: anyone who can reach the server can register as an employee.
+  Login tokens cannot be revoked before expiry. The HR leave list is capped
+  (no paging). All API routes live in one file. Python packages were not
+  dependency-audited. (Open items carried over from the retired gap analysis.)
 - Documents can be replaced or archived, not deleted. Scanned PDFs are not read.
 - Not built yet: IT Support agent, MCP server, attendance page, employee management, settings,
   Evaluation Lab screen.
